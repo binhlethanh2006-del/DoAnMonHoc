@@ -18,6 +18,18 @@ QuanMin/
    └─ tools/                    cases.txt + build-collection.ps1 (sinh lại collection)
 ```
 
+## Lấy mã nguồn và quy trình nhánh
+
+```
+git clone https://github.com/binhlethanh2006-del/DoAnMonHoc.git
+cd DoAnMonHoc
+git checkout dev
+```
+
+- `main`: bản ổn định, chỉ nhận mã qua Pull Request.
+- `dev`: nhánh phát triển. Commit và push lên `dev`, sau đó tạo Pull Request từ `dev` vào `main`.
+- Mỗi công việc có một Issue; ghi số Issue (ví dụ `#1`) trong nội dung commit.
+
 ## Chạy hệ thống (Phụ lục D)
 
 Cần .NET SDK 9. Cách nhanh nhất: **bấm đúp `CHAY_QUAN_MIN.bat`** ở `D:\bình` (hoặc `chay.bat` trong thư mục này). Tệp kiểm tra .NET SDK, tắt bản QuanMin.Api hoặc chương trình đang chiếm cổng 5080, khởi động máy chủ và tự mở trình duyệt khi máy chủ sẵn sàng. Giữ nguyên cửa sổ đen trong lúc dùng; không mở trực tiếp `wwwroot/index.html`.

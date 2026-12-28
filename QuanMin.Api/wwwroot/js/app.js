@@ -92,6 +92,7 @@ function viewLogin() {
       <h1>Đăng nhập</h1>
       <label class="field"><span>Tên đăng nhập</span><input type="text" id="lg-user"></label>
       <label class="field"><span>Mật khẩu</span><input type="password" id="lg-pass"></label>
+      <label class="show-pass"><input type="checkbox" id="lg-show" data-change="show-pass"> Hiện mật khẩu</label>
       <div class="err" id="lg-err">${esc(U.loginMsg)}</div>
       <button class="btn primary lg block" type="submit">Đăng nhập</button>
     </form>
@@ -793,6 +794,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target; const t = el.dataset.change; if (!t) return;
+  if (t === 'show-pass') $('#lg-pass').type = el.checked ? 'text' : 'password';
   if (t === 'inv-date') { U.invDate = el.value; render(); }
   if (t === 'inv-status') { U.invStatus = el.value; render(); }
   if (t === 'rev-date' && el.value) { U.revDate = el.value; render(); }
