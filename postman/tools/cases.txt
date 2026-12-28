@@ -1,0 +1,1998 @@
+# 00 Chuẩn bị
+## SETUP_00 Khởi tạo lại dữ liệu mẫu
+> POST /api/test/reset
+st: 200
+
+## SYS_01 Kiểm tra máy chủ hoạt động
+> GET /api/health
+st: 200
+t: Máy chủ UP | pm.expect(j.status).to.eql('UP')
+
+# 01 Đăng nhập
+## AUTH_01 Đăng nhập Quản lý đúng tài khoản
+> POST /api/auth/login
+body: {"username":"quanly","password":"Admin@123"}
+st: 200
+t: Có token kiểu chuỗi, không rỗng | pm.expect(j.token).to.be.a('string').and.not.empty
+t: Vai trò là QuanLy | pm.expect(j.role).to.eql('QuanLy')
+t: Không trả mật khẩu về client | pm.expect(j).to.not.have.property('password')
+set: tokenQL | j.token
+
+## AUTH_02 Đăng nhập Nhân viên 1 đúng tài khoản
+> POST /api/auth/login
+body: {"username":"nhanvien1","password":"Nv@123"}
+st: 200
+t: Vai trò là NhanVien | pm.expect(j.role).to.eql('NhanVien')
+set: tokenNV | j.token
+
+## AUTH_03 Đăng nhập Nhân viên 2 đúng tài khoản
+> POST /api/auth/login
+body: {"username":"nhanvien2","password":"Nv@123"}
+st: 200
+t: Vai trò là NhanVien | pm.expect(j.role).to.eql('NhanVien')
+set: tokenNV2 | j.token
+
+## AUTH_04 Đăng nhập sai mật khẩu
+> POST /api/auth/login
+body: {"username":"quanly","password":"sai"}
+st: 401
+t: Không trả token | pm.expect(j.token).to.be.undefined
+t: Có thông báo lỗi | pm.expect(j.error).to.be.a('string').and.not.empty
+
+## AUTH_05 Đăng nhập thiếu mật khẩu
+> POST /api/auth/login
+body: {"username":"quanly"}
+st: 400
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## AUTH_06 Đăng nhập body rỗng
+> POST /api/auth/login
+body: {}
+st: 400
+
+## AUTH_07 Đăng nhập JSON sai cú pháp
+> POST /api/auth/login
+body: {"username":"quanly","password":"Admin@123",}
+t: Status 400 (không phải 500) | pm.response.to.have.status(400)
+t: Không lộ chi tiết lỗi máy chủ | pm.expect(pm.response.text()).to.not.include('Exception')
+
+## AUTH_08 Đăng nhập tài khoản không tồn tại
+> POST /api/auth/login
+body: {"username":"khongco","password":"Nv@123"}
+st: 401
+
+# 02 Bàn và thực đơn
+## TBL_01 Xem danh sách bàn
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Có 10 bàn | pm.expect(j).to.be.an('array').with.lengthOf(10)
+t: Đúng cấu trúc | j.forEach(b => { pm.expect(b).to.include.keys('id', 'name', 'status'); pm.expect(b.id).to.be.a('number'); })
+t: Tất cả bàn đang Trống | pm.expect(j.every(b => b.status === 'Trong')).to.be.true
+
+## TBL_02 Xem bàn khi không gửi token
+> GET /api/tables
+st: 401
+
+## TBL_03 Xem bàn với token giả
+> GET /api/tables
+auth: fake
+st: 401
+
+## MENU_01 Xem thực đơn, mỗi món đủ 3 size
+> GET /api/menu
+auth: tokenNV
+st: 200
+t: Có ít nhất 1 món | pm.expect(j.length).to.be.above(0)
+t: Mỗi món có đủ 3 size | j.forEach(m => pm.expect(m.prices).to.have.all.keys('S', 'M', 'L'))
+t: Giá tăng theo size | j.forEach(m => { pm.expect(m.prices.S).to.be.at.most(m.prices.M); pm.expect(m.prices.M).to.be.at.most(m.prices.L); })
+
+## MENU_02 Xem chi tiết món số 1
+> GET /api/menu/1
+auth: tokenNV
+st: 200
+t: Đúng món số 1 | pm.expect(j.id).to.eql(1)
+
+## MENU_03 Xem món không tồn tại
+> GET /api/menu/999
+auth: tokenNV
+st: 404
+
+## MENU_04 Xem danh sách topping
+> GET /api/toppings
+auth: tokenNV
+st: 200
+t: Giá topping > 0 | j.forEach(t => pm.expect(t.price).to.be.above(0))
+
+## MENU_05 Quản lý thêm món mới hợp lệ
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Matcha đá xay","category":"Đá xay","prices":{"S":35000,"M":40000,"L":45000}}
+st: 201
+t: Lưu đúng tên và giá | pm.expect(j.name).to.eql('Matcha đá xay'); pm.expect(j.prices).to.eql({ S: 35000, M: 40000, L: 45000 })
+
+## MENU_06 Nhân viên thêm món (không có quyền)
+> POST /api/menu
+auth: tokenNV
+body: {"name":"Bạc xỉu","category":"Cà phê","prices":{"S":20000,"M":25000,"L":30000}}
+st: 403
+
+## MENU_07 Thêm món thiếu size L
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Bạc xỉu","prices":{"S":20000,"M":25000}}
+st: 400
+
+## MENU_08 Thêm món có giá âm
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Bạc xỉu","prices":{"S":-1,"M":25000,"L":30000}}
+st: 400
+
+## MENU_09 Thêm món giá size S lớn hơn size L
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Bạc xỉu","prices":{"S":40000,"M":30000,"L":20000}}
+st: 400
+
+## MENU_10 Thêm món trùng tên
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Matcha đá xay","prices":{"S":35000,"M":40000,"L":45000}}
+st: 409
+
+# 03 Order
+## ORD_01 Tạo order cho bàn 1
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":1}
+st: 201
+t: Số order đúng định dạng | pm.expect(j.orderNo).to.match(/^OD\d{4}$/)
+t: Đúng bàn, trạng thái Open | pm.expect(j.tableId).to.eql(1); pm.expect(j.status).to.eql('Open')
+set: orderNo | j.orderNo
+
+## ORD_02 Tạo order trùng bàn đang có khách
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":1}
+st: 409
+
+## ORD_03 Tạo order cho bàn không tồn tại
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":99}
+st: 404
+
+## ORD_04 Tạo order không chọn bàn
+> POST /api/orders
+auth: tokenNV
+body: {}
+st: 400
+
+## ORD_05 Tạo order khi chưa đăng nhập
+> POST /api/orders
+body: {"tableId":3}
+st: 401
+
+## ORD_06 Bàn 1 chuyển sang Có khách
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Bàn 1 có khách | pm.expect(j.find(b => b.id === 1).status).to.eql('CoKhach')
+
+## ITEM_01 Thêm Trà sữa size L, 2 topping, có ghi chú
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"L","quantity":2,"toppingIds":[1,3],"note":"Giảm đá, giảm ngọt"}
+st: 201
+t: Đơn giá gồm size + topping | pm.expect(j.unitPrice).to.eql(48000)
+t: Thành tiền = đơn giá x SL | pm.expect(j.lineTotal).to.eql(96000)
+t: Lưu ghi chú | pm.expect(j.note).to.eql('Giảm đá, giảm ngọt')
+t: Món mới chưa bị khóa | pm.expect(j.locked).to.be.false
+set: lineId | j.lineId
+
+## ITEM_02 Thêm Cà phê sữa size S
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"S","quantity":1}
+st: 201
+t: Đơn giá size S | pm.expect(j.unitPrice).to.eql(20000)
+set: lineId2 | j.lineId
+
+## ITEM_03 Thêm món với size không hợp lệ (XL)
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"XL","quantity":1}
+st: 400
+
+## ITEM_04 Thêm món số lượng 0
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":0}
+st: 400
+
+## ITEM_05 Thêm món số lượng âm
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":-1}
+st: 400
+
+## ITEM_06 Thêm món số lượng sai kiểu (chuỗi)
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":"abc"}
+st: 400
+t: Không lộ chi tiết lỗi máy chủ | pm.expect(pm.response.text()).to.not.include('Exception')
+
+## ITEM_07 Thêm món không có trong thực đơn
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":999,"size":"M","quantity":1}
+st: 404
+
+## ITEM_08 Thêm topping không tồn tại
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1,"toppingIds":[99]}
+st: 400
+
+## ITEM_09 Ghi chú dài 201 ký tự
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+pre: pm.environment.set('longNote', 'a'.repeat(201));
+body: {"menuItemId":1,"size":"M","quantity":1,"note":"{{longNote}}"}
+st: 400
+
+## ITEM_10 Số lượng 101 (vượt biên trên)
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":101}
+st: 400
+
+## ITEM_11 Số lượng 100 (đúng biên trên)
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":2,"size":"S","quantity":100}
+st: 201
+set: lineId3 | j.lineId
+
+## ITEM_12 Xóa món chưa khóa
+> DELETE /api/orders/{{orderNo}}/items/{{lineId3}}
+auth: tokenNV
+st: 200
+t: Dòng đã bị xóa | pm.expect(j.lines.map(l => l.lineId)).to.not.include(Number(pm.environment.get('lineId3')))
+
+## ITEM_13 Sửa món chưa khóa (đổi size, số lượng, ghi chú)
+> PUT /api/orders/{{orderNo}}/items/{{lineId2}}
+auth: tokenNV
+body: {"menuItemId":3,"size":"M","quantity":2,"note":"Ít đá"}
+st: 200
+t: Giá đổi theo size | pm.expect(j.size).to.eql('M'); pm.expect(j.unitPrice).to.eql(25000); pm.expect(j.lineTotal).to.eql(50000)
+t: Ghi chú đã cập nhật | pm.expect(j.note).to.eql('Ít đá')
+
+## ITEM_14 Xem lại order, kiểm tra tổng tiền
+> GET /api/orders/{{orderNo}}
+auth: tokenNV
+st: 200
+t: Có 2 dòng món | pm.expect(j.lines).to.have.lengthOf(2)
+t: Tổng tiền 146.000 | pm.expect(j.total).to.eql(146000)
+
+# 04 Cất hóa đơn và khóa món
+## HOLD_01 Cất hóa đơn, các món bị khóa
+> POST /api/orders/{{orderNo}}/hold
+auth: tokenNV
+st: 200
+t: Trạng thái Held | pm.expect(j.status).to.eql('Held')
+t: Tất cả món đã khóa | pm.expect(j.lines.every(l => l.locked === true)).to.be.true
+
+## HOLD_02 Nhân viên sửa món đã khóa
+> PUT /api/orders/{{orderNo}}/items/{{lineId}}
+auth: tokenNV
+body: {"menuItemId":1,"size":"S","quantity":1}
+st: 403
+
+## HOLD_03 Nhân viên xóa món đã khóa
+> DELETE /api/orders/{{orderNo}}/items/{{lineId}}
+auth: tokenNV
+st: 403
+
+## HOLD_04 Nhân viên hủy order đã khóa
+> POST /api/orders/{{orderNo}}/cancel
+auth: tokenNV
+body: {"reason":"Khách đổi ý"}
+st: 403
+
+## HOLD_05 Xem lại order: dữ liệu không đổi
+> GET /api/orders/{{orderNo}}
+auth: tokenNV
+st: 200
+t: Dữ liệu không đổi | pm.expect(j.lines).to.have.lengthOf(2); pm.expect(j.total).to.eql(146000); pm.expect(j.status).to.eql('Held')
+
+## HOLD_06 Khách gọi thêm món vào order đã cất
+> POST /api/orders/{{orderNo}}/items
+auth: tokenNV
+body: {"menuItemId":4,"size":"M","quantity":1,"toppingIds":[4]}
+st: 201
+t: Đơn giá 50.000 | pm.expect(j.unitPrice).to.eql(50000)
+
+## HOLD_07 Quản lý sửa món đã khóa
+> PUT /api/orders/{{orderNo}}/items/{{lineId2}}
+auth: tokenQL
+body: {"menuItemId":3,"size":"M","quantity":1,"note":"Ít đá"}
+st: 200
+t: Số lượng đã sửa | pm.expect(j.quantity).to.eql(1)
+
+## SETUP_01 Tạo order bàn 2 (chưa có món)
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":2}
+st: 201
+set: orderNo2 | j.orderNo
+
+## HOLD_08 Cất hóa đơn khi order chưa có món
+> POST /api/orders/{{orderNo2}}/hold
+auth: tokenNV
+st: 400
+
+# 05 Cấp quyền nhân viên
+## SETUP_02 Gọi Trà đào cam sả size S cho bàn 2
+> POST /api/orders/{{orderNo2}}/items
+auth: tokenNV
+body: {"menuItemId":2,"size":"S","quantity":1}
+st: 201
+set: lineIdB2 | j.lineId
+
+## SETUP_03 Cất hóa đơn bàn 2
+> POST /api/orders/{{orderNo2}}/hold
+auth: tokenNV
+st: 200
+
+## PERM_01 Nhân viên tự cấp quyền
+> POST /api/users/nhanvien2/permissions
+auth: tokenNV
+body: {"permission":"EditLockedOrder"}
+st: 403
+
+## PERM_02 Quản lý cấp quyền sửa món đã khóa cho nhanvien2
+> POST /api/users/nhanvien2/permissions
+auth: tokenQL
+body: {"permission":"EditLockedOrder"}
+st: 200
+t: Đã có quyền | pm.expect(j.permissions).to.include('EditLockedOrder')
+
+## PERM_03 Cấp quyền không hợp lệ
+> POST /api/users/nhanvien2/permissions
+auth: tokenQL
+body: {"permission":"XemDoanhThu"}
+st: 400
+
+## PERM_04 Cấp quyền cho tài khoản không tồn tại
+> POST /api/users/khongco/permissions
+auth: tokenQL
+body: {"permission":"EditLockedOrder"}
+st: 404
+
+## PERM_05 nhanvien2 (đã được cấp quyền) sửa món đã khóa
+> PUT /api/orders/{{orderNo2}}/items/{{lineIdB2}}
+auth: tokenNV2
+body: {"menuItemId":2,"size":"L","quantity":1,"note":"Order nhầm size"}
+st: 200
+t: Đã đổi sang size L | pm.expect(j.size).to.eql('L'); pm.expect(j.unitPrice).to.eql(40000)
+
+## PERM_06 nhanvien1 (chưa được cấp quyền) sửa cùng món
+> PUT /api/orders/{{orderNo2}}/items/{{lineIdB2}}
+auth: tokenNV
+body: {"menuItemId":2,"size":"S","quantity":1}
+st: 403
+
+## CAN_01 Hủy order không nhập lý do
+> POST /api/orders/{{orderNo2}}/cancel
+auth: tokenNV2
+body: {"reason":""}
+st: 400
+
+## CAN_02 nhanvien2 hủy order bàn 2 có lý do
+> POST /api/orders/{{orderNo2}}/cancel
+auth: tokenNV2
+body: {"reason":"Khách rời đi"}
+st: 200
+t: Order đã hủy | pm.expect(j.status).to.eql('Cancelled')
+
+## PERM_07 Quản lý thu hồi quyền của nhanvien2
+> DELETE /api/users/nhanvien2/permissions/EditLockedOrder
+auth: tokenQL
+st: 200
+t: Đã thu hồi | pm.expect(j.permissions).to.not.include('EditLockedOrder')
+
+## PERM_08 nhanvien2 sửa món đã khóa sau khi bị thu hồi quyền
+> PUT /api/orders/{{orderNo}}/items/{{lineId}}
+auth: tokenNV2
+body: {"menuItemId":1,"size":"S","quantity":1}
+st: 403
+
+# 06 Thanh toán
+## SETUP_04 Tạo order bàn 3
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":3}
+st: 201
+set: orderNo3 | j.orderNo
+
+## SETUP_05 Gọi 2 Trà đào cam sả size L cho bàn 3 (80.000)
+> POST /api/orders/{{orderNo3}}/items
+auth: tokenNV
+body: {"menuItemId":2,"size":"L","quantity":2}
+st: 201
+
+## SETUP_06 Tạo order bàn 4
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":4}
+st: 201
+set: orderNo4 | j.orderNo
+
+## SETUP_07 Gọi Cà phê sữa size S cho bàn 4 (20.000)
+> POST /api/orders/{{orderNo4}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"S","quantity":1}
+st: 201
+
+## SETUP_08 Tạo order bàn 5 (chưa có món)
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":5}
+st: 201
+set: orderNo5 | j.orderNo
+
+## PAY_01 Tiền mặt khách đưa không đủ
+> POST /api/orders/{{orderNo}}/payments
+auth: tokenNV
+body: {"method":"Cash","cashReceived":100000}
+st: 400
+
+## PAY_02 Phương thức thanh toán không hợp lệ
+> POST /api/orders/{{orderNo}}/payments
+auth: tokenNV
+body: {"method":"Card"}
+st: 400
+
+## PAY_03 Mệnh giá tiền không tồn tại (300.000)
+> POST /api/orders/{{orderNo}}/payments
+auth: tokenNV
+body: {"method":"Cash","denominations":[300000]}
+st: 400
+
+## PAY_04 Thanh toán tiền mặt bằng mệnh giá 200.000, tính tiền thừa
+> POST /api/orders/{{orderNo}}/payments
+auth: tokenNV
+body: {"method":"Cash","denominations":[100000,50000,50000]}
+st: 201
+t: Tổng tiền 171.000 | pm.expect(j.total).to.eql(171000)
+t: Tiền thừa = 200.000 - 171.000 | pm.expect(j.change).to.eql(29000)
+t: Số hóa đơn đúng định dạng | pm.expect(j.invoiceNo).to.match(/^HD\d{4}$/)
+t: Hóa đơn đủ thông tin | pm.expect(j).to.include.keys('invoiceNo', 'orderNo', 'paidAt', 'tableId', 'lines', 'total', 'qr'); pm.expect(j.orderNo).to.eql(pm.environment.get('orderNo')); pm.expect(j.lines.length).to.be.above(0)
+set: invoiceNo | j.invoiceNo
+set: invoiceTotal | j.total
+
+## PAY_05 Thanh toán lại order đã thanh toán
+> POST /api/orders/{{orderNo}}/payments
+auth: tokenNV
+body: {"method":"Cash","cashReceived":200000}
+st: 409
+
+## PAY_06 Bàn 1 trở lại Trống sau thanh toán
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Bàn 1 trống | pm.expect(j.find(b => b.id === 1).status).to.eql('Trong')
+
+## PAY_07 Thanh toán chuyển khoản, sinh mã QR
+> POST /api/orders/{{orderNo3}}/payments
+auth: tokenNV
+body: {"method":"Transfer"}
+st: 201
+t: QR đúng số tiền | pm.expect(j.qr.amount).to.eql(80000)
+t: QR đúng nội dung chuyển khoản | pm.expect(j.qr.content).to.eql('Thanh toan min')
+t: Link QR chứa số tiền | pm.expect(j.qr.imageUrl).to.include('amount=80000')
+t: Không có tiền thừa | pm.expect(j.change).to.eql(0)
+set: invoiceNo2 | j.invoiceNo
+
+## PAY_08 Khách đưa đúng số tiền (biên: tiền thừa = 0)
+> POST /api/orders/{{orderNo4}}/payments
+auth: tokenNV
+body: {"method":"Cash","cashReceived":20000}
+st: 201
+t: Tiền thừa = 0 | pm.expect(j.change).to.eql(0)
+
+## PAY_09 Thanh toán order đã hủy
+> POST /api/orders/{{orderNo2}}/payments
+auth: tokenNV
+body: {"method":"Transfer"}
+st: 409
+
+## PAY_10 Thanh toán order chưa có món
+> POST /api/orders/{{orderNo5}}/payments
+auth: tokenNV
+body: {"method":"Cash","cashReceived":50000}
+st: 400
+
+# 07 Hóa đơn
+## INV_01 Nhân viên tra cứu hóa đơn theo số order
+> GET /api/invoices?orderNo={{orderNo}}
+auth: tokenNV
+st: 200
+t: Đúng 1 hóa đơn | pm.expect(j).to.have.lengthOf(1)
+t: Khớp số order và số hóa đơn | pm.expect(j[0].orderNo).to.eql(pm.environment.get('orderNo')); pm.expect(j[0].invoiceNo).to.eql(pm.environment.get('invoiceNo'))
+
+## INV_02 Tra cứu hóa đơn với số order không tồn tại
+> GET /api/invoices?orderNo=OD9999
+auth: tokenNV
+st: 404
+
+## INV_03 Xem chi tiết hóa đơn
+> GET /api/invoices/{{invoiceNo}}
+auth: tokenNV
+st: 200
+t: Đúng bàn 1, có 3 dòng món | pm.expect(j.tableId).to.eql(1); pm.expect(j.lines).to.have.lengthOf(3)
+t: Tổng = tổng các dòng | pm.expect(j.total).to.eql(j.lines.reduce((s, l) => s + l.lineTotal, 0))
+
+## INV_04 Nhân viên in lại hóa đơn
+> POST /api/invoices/{{invoiceNo}}/print
+auth: tokenNV
+st: 200
+t: Số lần in tăng lên 2 | pm.expect(j.printCount).to.eql(2)
+t: Nội dung in có số order | pm.expect(j.content).to.include(pm.environment.get('orderNo'))
+
+## INV_05 Nhân viên sửa hóa đơn
+> PUT /api/invoices/{{invoiceNo}}
+auth: tokenNV
+body: {"lines":[{"lineId":2,"quantity":2}]}
+st: 403
+
+## INV_06 Nhân viên hủy hóa đơn
+> POST /api/invoices/{{invoiceNo}}/cancel
+auth: tokenNV
+body: {"reason":"Nhầm"}
+st: 403
+
+## REV_01 Quản lý xem doanh thu hôm nay (trước khi sửa)
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+t: 3 hóa đơn, tổng 271.000 | pm.expect(j.invoiceCount).to.eql(3); pm.expect(j.total).to.eql(271000)
+t: Tiền mặt + chuyển khoản = tổng | pm.expect(j.cash + j.transfer).to.eql(j.total)
+set: revenueBefore | j.total
+
+## INV_07 Quản lý sửa số lượng trong hóa đơn
+> PUT /api/invoices/{{invoiceNo}}
+auth: tokenQL
+body: {"lines":[{"lineId":{{lineId2}},"quantity":2}]}
+st: 200
+t: Tổng mới 196.000 | pm.expect(j.total).to.eql(196000)
+t: QR theo tổng mới | pm.expect(j.qr.amount).to.eql(196000)
+t: Ghi người sửa | pm.expect(j.editedBy).to.eql('quanly')
+
+## INV_08 Sửa dòng không có trong hóa đơn
+> PUT /api/invoices/{{invoiceNo}}
+auth: tokenQL
+body: {"lines":[{"lineId":99,"quantity":1}]}
+st: 404
+
+## INV_09 Sửa số lượng âm trong hóa đơn
+> PUT /api/invoices/{{invoiceNo}}
+auth: tokenQL
+body: {"lines":[{"lineId":{{lineId2}},"quantity":-1}]}
+st: 400
+
+## REV_02 Doanh thu cập nhật theo hóa đơn đã sửa
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+t: Doanh thu tăng 25.000 | pm.expect(j.total).to.eql(Number(pm.environment.get('revenueBefore')) + 25000)
+
+## INV_10 Hủy hóa đơn không nhập lý do
+> POST /api/invoices/{{invoiceNo2}}/cancel
+auth: tokenQL
+body: {}
+st: 400
+
+## INV_11 Quản lý hủy hóa đơn chuyển khoản
+> POST /api/invoices/{{invoiceNo2}}/cancel
+auth: tokenQL
+body: {"reason":"Khách chuyển khoản lỗi, thu lại tiền mặt"}
+st: 200
+t: Hóa đơn đã hủy | pm.expect(j.status).to.eql('Cancelled')
+
+## REV_03 Doanh thu trừ hóa đơn đã hủy
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+t: Còn 2 hóa đơn, tổng 216.000 | pm.expect(j.invoiceCount).to.eql(2); pm.expect(j.total).to.eql(216000)
+t: Chuyển khoản = 0 | pm.expect(j.transfer).to.eql(0)
+
+## INV_12 In hóa đơn đã hủy
+> POST /api/invoices/{{invoiceNo2}}/print
+auth: tokenNV
+st: 409
+
+## INV_13 Hủy lại hóa đơn đã hủy
+> POST /api/invoices/{{invoiceNo2}}/cancel
+auth: tokenQL
+body: {"reason":"Hủy lần 2"}
+st: 409
+
+# 08 Doanh thu
+## REV_04 Nhân viên xem doanh thu
+> GET /api/revenue/daily
+auth: tokenNV
+st: 403
+t: Không lộ số liệu doanh thu | pm.expect(j.total).to.be.undefined
+
+## REV_05 Xem doanh thu khi chưa đăng nhập
+> GET /api/revenue/daily
+st: 401
+
+## REV_06 Ngày sai định dạng
+> GET /api/revenue/daily?date=06/11/2026
+auth: tokenQL
+st: 400
+
+## REV_07 Doanh thu ngày không có hóa đơn
+> GET /api/revenue/daily?date=2020-01-01
+auth: tokenQL
+st: 200
+t: Không có hóa đơn | pm.expect(j.invoiceCount).to.eql(0); pm.expect(j.total).to.eql(0)
+
+# 09 Nhân viên và tài khoản
+## USR_01 Quản lý xem danh sách tài khoản
+> GET /api/users
+auth: tokenQL
+st: 200
+t: Có 3 tài khoản mẫu | pm.expect(j).to.have.lengthOf(3)
+t: Không trả mật khẩu | j.forEach(u => pm.expect(u).to.not.have.property('password'))
+
+## USR_02 Nhân viên xem danh sách tài khoản
+> GET /api/users
+auth: tokenNV
+st: 403
+
+## USR_03 Quản lý tạo tài khoản nhân viên mới
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien3","password":"Nv3@123","fullName":"Trần Thị Mai","role":"NhanVien"}
+st: 201
+t: Đúng vai trò, đang hoạt động | pm.expect(j.role).to.eql('NhanVien'); pm.expect(j.status).to.eql('Active')
+t: Lưu đúng họ tên có dấu | pm.expect(j.fullName).to.eql('Trần Thị Mai')
+
+## USR_04 Tạo tài khoản trùng tên đăng nhập
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien3","password":"Nv3@123","fullName":"Người khác","role":"NhanVien"}
+st: 409
+
+## USR_05 Mật khẩu 5 ký tự (dưới biên)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien4","password":"12345","fullName":"Lê Văn Nam","role":"NhanVien"}
+st: 400
+
+## USR_06 Mật khẩu 6 ký tự (đúng biên)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien4","password":"123456","fullName":"Lê Văn Nam","role":"NhanVien"}
+st: 201
+
+## USR_07 Tên đăng nhập có khoảng trắng, chữ hoa
+> POST /api/users
+auth: tokenQL
+body: {"username":"Nhan Vien","password":"123456","fullName":"Sai định dạng","role":"NhanVien"}
+st: 400
+
+## USR_08 Vai trò không hợp lệ
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien5","password":"123456","fullName":"Thu ngân","role":"Admin"}
+st: 400
+
+## USR_09 Đăng nhập bằng tài khoản vừa tạo
+> POST /api/auth/login
+body: {"username":"nhanvien3","password":"Nv3@123"}
+st: 200
+set: tokenNV3 | j.token
+
+## USR_10 Quản lý khóa tài khoản nhanvien3
+> PATCH /api/users/nhanvien3/status
+auth: tokenQL
+body: {"status":"Locked"}
+st: 200
+t: Đã khóa | pm.expect(j.status).to.eql('Locked')
+
+## USR_11 Phiên đăng nhập cũ của tài khoản bị khóa
+> GET /api/tables
+auth: tokenNV3
+st: 401
+
+## USR_12 Đăng nhập tài khoản đã khóa (mật khẩu đúng)
+> POST /api/auth/login
+body: {"username":"nhanvien3","password":"Nv3@123"}
+st: 403
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## USR_13 Quản lý tự khóa chính mình
+> PATCH /api/users/quanly/status
+auth: tokenQL
+body: {"status":"Locked"}
+st: 400
+
+## USR_14 Nhân viên khóa tài khoản khác
+> PATCH /api/users/nhanvien2/status
+auth: tokenNV
+body: {"status":"Locked"}
+st: 403
+
+## USR_15 Quản lý mở khóa nhanvien3
+> PATCH /api/users/nhanvien3/status
+auth: tokenQL
+body: {"status":"Active"}
+st: 200
+t: Đã mở khóa | pm.expect(j.status).to.eql('Active')
+
+## USR_16 Đăng nhập lại sau khi mở khóa
+> POST /api/auth/login
+body: {"username":"nhanvien3","password":"Nv3@123"}
+st: 200
+
+# 10 Thực đơn nâng cao
+## SETUP_09 Tạo order bàn 6
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":6}
+st: 201
+set: orderNo6 | j.orderNo
+
+## MENU_11 Nhân viên sửa giá món
+> PUT /api/menu/2
+auth: tokenNV
+body: {"prices":{"S":1000,"M":1000,"L":1000}}
+st: 403
+
+## MENU_12 Quản lý đặt Trà đào cam sả tạm ngừng bán
+> PUT /api/menu/2
+auth: tokenQL
+body: {"status":"NgungBan"}
+st: 200
+t: Đã ngừng bán | pm.expect(j.status).to.eql('NgungBan')
+
+## MENU_13 Gọi món đang tạm ngừng bán
+> POST /api/orders/{{orderNo6}}/items
+auth: tokenNV
+body: {"menuItemId":2,"size":"M","quantity":1}
+st: 409
+
+## MENU_14 Quản lý mở bán lại món
+> PUT /api/menu/2
+auth: tokenQL
+body: {"status":"DangBan"}
+st: 200
+t: Đang bán | pm.expect(j.status).to.eql('DangBan')
+
+## MENU_15 Gọi món sau khi mở bán lại
+> POST /api/orders/{{orderNo6}}/items
+auth: tokenNV
+body: {"menuItemId":2,"size":"M","quantity":1}
+st: 201
+t: Đơn giá size M hiện hành | pm.expect(j.unitPrice).to.eql(35000)
+
+## MENU_16 Quản lý tăng giá Trà đào cam sả
+> PUT /api/menu/2
+auth: tokenQL
+body: {"prices":{"S":32000,"M":37000,"L":42000}}
+st: 200
+t: Giá mới đã lưu | pm.expect(j.prices.M).to.eql(37000)
+
+## MENU_17 Dòng món đã gọi giữ giá cũ sau khi đổi giá
+> GET /api/orders/{{orderNo6}}
+auth: tokenNV
+st: 200
+t: Giá đã chốt lúc gọi món không đổi | pm.expect(j.lines[0].unitPrice).to.eql(35000); pm.expect(j.total).to.eql(35000)
+
+## MENU_18 Trạng thái món không hợp lệ
+> PUT /api/menu/2
+auth: tokenQL
+body: {"status":"HetHang"}
+st: 400
+
+## MENU_19 Sửa giá giảm dần theo size
+> PUT /api/menu/2
+auth: tokenQL
+body: {"prices":{"S":50000,"M":40000,"L":30000}}
+st: 400
+
+## MENU_20 Giá món không bị đổi sau yêu cầu sai
+> GET /api/menu/2
+auth: tokenNV
+st: 200
+t: Giá không đổi | pm.expect(j.prices).to.eql({ S: 32000, M: 37000, L: 42000 })
+
+## TOP_01 Quản lý thêm topping mới
+> POST /api/toppings
+auth: tokenQL
+body: {"name":"Trân châu trắng","price":6000}
+st: 201
+t: Lưu đúng giá | pm.expect(j.price).to.eql(6000)
+
+## TOP_02 Thêm topping trùng tên
+> POST /api/toppings
+auth: tokenQL
+body: {"name":"trân châu trắng","price":6000}
+st: 409
+
+## TOP_03 Topping giá 0 đồng
+> POST /api/toppings
+auth: tokenQL
+body: {"name":"Thạch cà phê","price":0}
+st: 400
+
+## TOP_04 Nhân viên thêm topping
+> POST /api/toppings
+auth: tokenNV
+body: {"name":"Thạch cà phê","price":5000}
+st: 403
+
+# 11 Chuyển bàn, gộp bàn, tạm tính
+## SETUP_10 Tạo order bàn 7
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":7}
+st: 201
+set: orderNo7 | j.orderNo
+
+## SETUP_11 Gọi Cà phê sữa size L cho bàn 7 (30.000)
+> POST /api/orders/{{orderNo7}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"L","quantity":1}
+st: 201
+
+## MOVE_01 Chuyển order bàn 6 sang bàn 8
+> POST /api/orders/{{orderNo6}}/move
+auth: tokenNV
+body: {"toTableId":8}
+st: 200
+t: Order đã sang bàn 8 | pm.expect(j.tableId).to.eql(8)
+
+## MOVE_02 Trạng thái bàn sau khi chuyển
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Bàn 6 trống, bàn 8 có khách | pm.expect(j.find(b => b.id === 6).status).to.eql('Trong'); pm.expect(j.find(b => b.id === 8).status).to.eql('CoKhach')
+
+## MOVE_03 Chuyển sang bàn đang có khách
+> POST /api/orders/{{orderNo6}}/move
+auth: tokenNV
+body: {"toTableId":7}
+st: 409
+
+## MOVE_04 Chuyển sang bàn không tồn tại
+> POST /api/orders/{{orderNo6}}/move
+auth: tokenNV
+body: {"toTableId":99}
+st: 404
+
+## MOVE_05 Chuyển sang chính bàn hiện tại
+> POST /api/orders/{{orderNo6}}/move
+auth: tokenNV
+body: {"toTableId":8}
+st: 400
+
+## MOVE_06 Chuyển bàn không chọn bàn đích
+> POST /api/orders/{{orderNo6}}/move
+auth: tokenNV
+body: {}
+st: 400
+
+## MRG_01 Gộp order với chính nó
+> POST /api/orders/{{orderNo6}}/merge
+auth: tokenNV
+body: {"fromOrderNo":"{{orderNo6}}"}
+st: 400
+
+## MRG_02 Gộp order không tồn tại
+> POST /api/orders/{{orderNo6}}/merge
+auth: tokenNV
+body: {"fromOrderNo":"OD9999"}
+st: 404
+
+## MRG_03 Gộp order bàn 7 vào order bàn 8
+> POST /api/orders/{{orderNo6}}/merge
+auth: tokenNV
+body: {"fromOrderNo":"{{orderNo7}}"}
+st: 200
+t: Có 2 dòng món | pm.expect(j.lines).to.have.lengthOf(2)
+t: Tổng = 35.000 + 30.000 | pm.expect(j.total).to.eql(65000)
+
+## MRG_04 Order bị gộp chuyển trạng thái Merged
+> GET /api/orders/{{orderNo7}}
+auth: tokenNV
+st: 200
+t: Trạng thái Merged, không còn món | pm.expect(j.status).to.eql('Merged'); pm.expect(j.lines).to.have.lengthOf(0)
+
+## MRG_05 Bàn 7 trống sau khi gộp
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Bàn 7 trống | pm.expect(j.find(b => b.id === 7).status).to.eql('Trong')
+
+## MRG_06 Gộp order đã thanh toán
+> POST /api/orders/{{orderNo6}}/merge
+auth: tokenNV
+body: {"fromOrderNo":"{{orderNo}}"}
+st: 409
+
+## PROV_01 In phiếu tạm tính
+> GET /api/orders/{{orderNo6}}/provisional
+auth: tokenNV
+st: 200
+t: Tạm tính 65.000 | pm.expect(j.total).to.eql(65000)
+t: QR theo số tiền tạm tính | pm.expect(j.qr.amount).to.eql(65000)
+
+## PROV_02 Tạm tính không đổi trạng thái order
+> GET /api/orders/{{orderNo6}}
+auth: tokenNV
+st: 200
+t: Vẫn Open, chưa có hóa đơn | pm.expect(j.status).to.eql('Open'); pm.expect(j.invoiceNo).to.be.null
+
+## PROV_03 Tạm tính order chưa có món
+> GET /api/orders/{{orderNo5}}/provisional
+auth: tokenNV
+st: 400
+
+## PROV_04 Tạm tính order đã thanh toán
+> GET /api/orders/{{orderNo}}/provisional
+auth: tokenNV
+st: 409
+
+# 12 Nhật ký và báo cáo
+## AUD_01 Nhật ký ghi đủ các thao tác nhạy cảm
+> GET /api/audit
+auth: tokenQL
+st: 200
+t: Đủ loại thao tác | const acts = j.map(a => a.action); ['SuaMonDaKhoa', 'HuyOrder', 'SuaHoaDon', 'HuyHoaDon', 'CapQuyen', 'ThuHoiQuyen', 'KhoaTaiKhoan'].forEach(a => pm.expect(acts).to.include(a))
+
+## AUD_02 Nhật ký hủy order ghi đúng người và lý do
+> GET /api/audit
+auth: tokenQL
+st: 200
+t: Đúng người và lý do | const a = j.find(x => x.action === 'HuyOrder' && x.target === pm.environment.get('orderNo2')); pm.expect(a.user).to.eql('nhanvien2'); pm.expect(a.detail).to.include('Khách rời đi')
+
+## AUD_03 Nhân viên xem nhật ký
+> GET /api/audit
+auth: tokenNV
+st: 403
+
+## RPT_01 Báo cáo món bán chạy trong ngày
+> GET /api/reports/top-items
+auth: tokenQL
+st: 200
+t: Cà phê sữa bán chạy nhất (3 ly) | pm.expect(j.items[0].name).to.eql('Cà phê sữa'); pm.expect(j.items[0].quantity).to.eql(3)
+t: Tổng theo món khớp doanh thu ngày | pm.expect(j.items.reduce((s, x) => s + x.revenue, 0)).to.eql(216000)
+
+## RPT_02 Nhân viên xem báo cáo món bán chạy
+> GET /api/reports/top-items
+auth: tokenNV
+st: 403
+
+## RPT_03 Báo cáo món bán chạy với ngày sai định dạng
+> GET /api/reports/top-items?date=2026/11/06
+auth: tokenQL
+st: 400
+
+# 13 Kịch bản liên thông
+## E2E_01 Ghi nhận doanh thu trước kịch bản
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+set: revenueBefore2 | j.total
+
+## E2E_02 Khách vào bàn 10, nhân viên tạo order
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":10}
+st: 201
+set: orderNo10 | j.orderNo
+
+## E2E_03 Gọi Trà sữa M x1
+> POST /api/orders/{{orderNo10}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1,"note":"Ít đá"}
+st: 201
+t: Thành tiền 30.000 | pm.expect(j.lineTotal).to.eql(30000)
+
+## E2E_04 Gọi Cà phê sữa L x2
+> POST /api/orders/{{orderNo10}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"L","quantity":2}
+st: 201
+t: Thành tiền 60.000 | pm.expect(j.lineTotal).to.eql(60000)
+set: lineE2 | j.lineId
+
+## E2E_05 Cất hóa đơn, tổng 90.000
+> POST /api/orders/{{orderNo10}}/hold
+auth: tokenNV
+st: 200
+t: Tổng 90.000 | pm.expect(j.status).to.eql('Held'); pm.expect(j.total).to.eql(90000)
+
+## E2E_06 Khách đổi ý, nhân viên tự hủy món đã khóa
+> DELETE /api/orders/{{orderNo10}}/items/{{lineE2}}
+auth: tokenNV
+st: 403
+
+## E2E_07 Quản lý hủy món đã khóa
+> DELETE /api/orders/{{orderNo10}}/items/{{lineE2}}
+auth: tokenQL
+st: 200
+t: Còn 1 dòng, tổng 30.000 | pm.expect(j.lines).to.have.lengthOf(1); pm.expect(j.total).to.eql(30000)
+
+## E2E_08 Thanh toán tiền mặt 20.000 + 10.000
+> POST /api/orders/{{orderNo10}}/payments
+auth: tokenNV
+body: {"method":"Cash","denominations":[20000,10000]}
+st: 201
+t: Tổng 30.000, tiền thừa 0 | pm.expect(j.total).to.eql(30000); pm.expect(j.change).to.eql(0)
+
+## E2E_09 Doanh thu tăng đúng 30.000
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+t: Tăng đúng 30.000 | pm.expect(j.total).to.eql(Number(pm.environment.get('revenueBefore2')) + 30000)
+
+## E2E_10 Nhật ký ghi lại món bị hủy
+> GET /api/audit
+auth: tokenQL
+st: 200
+t: Có bản ghi hủy món của quản lý | const a = j.find(x => x.action === 'HuyMonDaKhoa' && x.target.startsWith(pm.environment.get('orderNo10') + '/')); pm.expect(a).to.not.be.undefined; pm.expect(a.user).to.eql('quanly')
+
+# 14 Ca kiểm thử bổ sung
+## SETUP_12 Tạo order bàn 1 cho nhóm bổ sung
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":1}
+st: 201
+set: orderNoB1 | j.orderNo
+
+## SETUP_13 Gọi Trà sữa truyền thống M cho bàn 1
+> POST /api/orders/{{orderNoB1}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1}
+st: 201
+
+## SETUP_14 Tạo order bàn 2
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":2}
+st: 201
+set: orderPaid | j.orderNo
+
+## SETUP_15 Gọi Cà phê sữa S cho bàn 2
+> POST /api/orders/{{orderPaid}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"S","quantity":1}
+st: 201
+
+## SETUP_16 Thanh toán tiền mặt bàn 2
+> POST /api/orders/{{orderPaid}}/payments
+auth: tokenNV
+body: {"method":"Cash","cashReceived":20000}
+st: 201
+set: invoiceNoB1 | j.invoiceNo
+
+## SETUP_17 Tạo order bàn 3
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":3}
+st: 201
+set: orderNoB3 | j.orderNo
+
+## SETUP_18 Gọi Trà sữa truyền thống S cho bàn 3
+> POST /api/orders/{{orderNoB3}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"S","quantity":1}
+st: 201
+
+## SETUP_19 Thanh toán chuyển khoản bàn 3
+> POST /api/orders/{{orderNoB3}}/payments
+auth: tokenNV
+body: {"method":"Transfer"}
+st: 201
+set: invoiceNoB2 | j.invoiceNo
+
+## SETUP_20 Quản lý hủy hóa đơn bàn 3
+> POST /api/invoices/{{invoiceNoB2}}/cancel
+auth: tokenQL
+body: {"reason":"Chuẩn bị dữ liệu: hóa đơn đã hủy"}
+st: 200
+
+## SETUP_21 Tạo order bàn 4
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":4}
+st: 201
+set: orderNoB4 | j.orderNo
+
+## SETUP_22 Gọi Cà phê sữa M cho bàn 4
+> POST /api/orders/{{orderNoB4}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"M","quantity":1}
+st: 201
+
+## SETUP_23 Cất hóa đơn bàn 4
+> POST /api/orders/{{orderNoB4}}/hold
+auth: tokenNV
+st: 200
+
+## SETUP_24 Tạo order bàn 6
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":6}
+st: 201
+set: orderNoB6 | j.orderNo
+
+## SETUP_25 Gọi Sinh tố bơ S cho bàn 6
+> POST /api/orders/{{orderNoB6}}/items
+auth: tokenNV
+body: {"menuItemId":4,"size":"S","quantity":1}
+st: 201
+
+## SETUP_26 Tạo order bàn 7
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":7}
+st: 201
+set: orderNoB7 | j.orderNo
+
+## SETUP_27 Gọi 2 Trà sữa truyền thống L cho bàn 7 (70.000)
+> POST /api/orders/{{orderNoB7}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"L","quantity":2}
+st: 201
+
+## SETUP_28 Quản lý cấp quyền EditLockedOrder cho nhanvien2
+> POST /api/users/nhanvien2/permissions
+auth: tokenQL
+body: {"permission":"EditLockedOrder"}
+st: 200
+
+## AUTH_09 Header Authorization sai tiền tố (Token thay vì Bearer)
+> GET /api/tables
+auth: raw:Token {{tokenNV}}
+st: 401
+
+## AUTH_10 Tên đăng nhập sai hoa thường (QuanLy)
+> POST /api/auth/login
+body: {"username":"QuanLy","password":"Admin@123"}
+st: 401
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## AUTH_11 Xem thông tin phiên đăng nhập hiện tại
+> GET /api/auth/me
+auth: tokenNV
+st: 200
+t: Đúng người dùng nhanvien1 | pm.expect(j.username).to.eql('nhanvien1'); pm.expect(j.role).to.eql('NhanVien')
+t: Không trả mật khẩu | pm.expect(pm.response.text()).to.not.include('password')
+
+## AUTH_12 Đăng xuất khi chưa đăng nhập
+> POST /api/auth/logout
+st: 401
+
+## AUTH_13 Mật khẩu là chuỗi rỗng
+> POST /api/auth/login
+body: {"username":"quanly","password":""}
+st: 400
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## ORD_07 Xem order không tồn tại
+> GET /api/orders/OD9999
+auth: tokenNV
+st: 404
+
+## ORD_08 Thêm món vào order không tồn tại
+> POST /api/orders/OD9999/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1}
+st: 404
+
+## ORD_09 Tạo order cho bàn số 0
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":0}
+st: 404
+
+## ORD_10 Tạo order với số bàn là chuỗi
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":"abc"}
+st: 400
+t: Không lộ chi tiết lỗi máy chủ | pm.expect(pm.response.text()).to.not.include('Exception')
+
+## ITEM_15 Thêm món không chọn size
+> POST /api/orders/{{orderNoB1}}/items
+auth: tokenNV
+body: {"menuItemId":1,"quantity":1}
+st: 400
+
+## ITEM_16 Ghi chú dài đúng 200 ký tự (biên trên)
+> POST /api/orders/{{orderNoB1}}/items
+auth: tokenNV
+pre: pm.environment.set('note200', 'a'.repeat(200));
+body: {"menuItemId":3,"size":"S","quantity":1,"note":"{{note200}}"}
+st: 201
+t: Lưu đủ 200 ký tự | pm.expect(j.note.length).to.eql(200)
+
+## ITEM_17 Số lượng 1 (biên dưới)
+> POST /api/orders/{{orderNoB1}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"M","quantity":1}
+st: 201
+t: Thành tiền 25.000 | pm.expect(j.lineTotal).to.eql(25000)
+
+## ITEM_18 Sửa dòng món không tồn tại
+> PUT /api/orders/{{orderNoB1}}/items/999
+auth: tokenNV
+body: {"menuItemId":1,"size":"S","quantity":1}
+st: 404
+
+## ITEM_19 Xóa dòng món không tồn tại
+> DELETE /api/orders/{{orderNoB1}}/items/999
+auth: tokenNV
+st: 404
+
+## ITEM_20 Thêm món vào order đã thanh toán
+> POST /api/orders/{{orderPaid}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1}
+st: 409
+
+## PERM_09 Thu hồi quyền của tài khoản không tồn tại
+> DELETE /api/users/khongco/permissions/EditLockedOrder
+auth: tokenQL
+st: 404
+
+## PERM_10 Nhân viên có quyền EditLockedOrder vẫn không xem được doanh thu
+> GET /api/revenue/daily
+auth: tokenNV2
+st: 403
+t: Không lộ số liệu doanh thu | pm.expect(j.total).to.be.undefined
+
+## PAY_11 Thanh toán không chọn phương thức
+> POST /api/orders/{{orderNoB1}}/payments
+auth: tokenNV
+body: {}
+st: 400
+
+## PAY_12 Tiền mặt nhưng không nhập tiền khách đưa
+> POST /api/orders/{{orderNoB1}}/payments
+auth: tokenNV
+body: {"method":"Cash"}
+st: 400
+
+## PAY_13 Thanh toán order không tồn tại
+> POST /api/orders/OD9999/payments
+auth: tokenNV
+body: {"method":"Transfer"}
+st: 404
+
+## PAY_14 Phương thức viết thường (cash)
+> POST /api/orders/{{orderNoB1}}/payments
+auth: tokenNV
+body: {"method":"cash","cashReceived":100000}
+st: 400
+
+## PAY_15 Khách đưa tờ 500.000 cho order 70.000
+> POST /api/orders/{{orderNoB7}}/payments
+auth: tokenNV
+body: {"method":"Cash","denominations":[500000]}
+st: 201
+t: Tổng 70.000, tiền thừa 430.000 | pm.expect(j.total).to.eql(70000); pm.expect(j.change).to.eql(430000)
+
+## INV_14 Xem hóa đơn không tồn tại
+> GET /api/invoices/HD9999
+auth: tokenNV
+st: 404
+
+## INV_15 In lại hóa đơn không tồn tại
+> POST /api/invoices/HD9999/print
+auth: tokenNV
+st: 404
+
+## INV_16 Sửa số lượng trong hóa đơn thành 0
+> PUT /api/invoices/{{invoiceNoB1}}
+auth: tokenQL
+body: {"lines":[{"lineId":1,"quantity":0}]}
+st: 400
+
+## INV_17 Sửa hóa đơn với danh sách dòng rỗng
+> PUT /api/invoices/{{invoiceNoB1}}
+auth: tokenQL
+body: {"lines":[]}
+st: 400
+
+## INV_18 Sửa hóa đơn đã hủy
+> PUT /api/invoices/{{invoiceNoB2}}
+auth: tokenQL
+body: {"lines":[{"lineId":1,"quantity":2}]}
+st: 409
+
+## INV_19 Lọc hóa đơn theo ngày sai định dạng
+> GET /api/invoices?date=02-12-2026
+auth: tokenNV
+st: 400
+
+## REV_08 Ngày không tồn tại (30/02)
+> GET /api/revenue/daily?date=2026-02-30
+auth: tokenQL
+st: 400
+
+## USR_17 Tạo tài khoản thiếu họ tên
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien6","password":"123456","role":"NhanVien"}
+st: 400
+
+## USR_18 Tên đăng nhập 3 ký tự (dưới biên)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nv1","password":"123456","fullName":"Phạm Văn An","role":"NhanVien"}
+st: 400
+
+## USR_19 Tên đăng nhập 20 ký tự (biên trên)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien_abcdefghijk","password":"123456","fullName":"Phạm Văn An","role":"NhanVien"}
+st: 201
+
+## USR_20 Tên đăng nhập 21 ký tự (trên biên)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nhanvien_abcdefghijkl","password":"123456","fullName":"Phạm Văn An","role":"NhanVien"}
+st: 400
+
+## USR_21 Khóa tài khoản không tồn tại
+> PATCH /api/users/khongco/status
+auth: tokenQL
+body: {"status":"Locked"}
+st: 404
+
+## USR_22 Trạng thái tài khoản không hợp lệ (Deleted)
+> PATCH /api/users/nhanvien2/status
+auth: tokenQL
+body: {"status":"Deleted"}
+st: 400
+
+## MENU_21 Sửa món không tồn tại
+> PUT /api/menu/999
+auth: tokenQL
+body: {"status":"NgungBan"}
+st: 404
+
+## MENU_22 Thêm món tên rỗng
+> POST /api/menu
+auth: tokenQL
+body: {"name":"","prices":{"S":20000,"M":25000,"L":30000}}
+st: 400
+
+## MENU_23 Thêm món không ghi nhóm
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Bạc xỉu","prices":{"S":20000,"M":25000,"L":30000}}
+st: 201
+t: Nhóm mặc định Khác, đang bán | pm.expect(j.category).to.eql('Khác'); pm.expect(j.status).to.eql('DangBan')
+
+## MENU_24 Thêm món có giá 3 size bằng nhau (S = M = L)
+> POST /api/menu
+auth: tokenQL
+body: {"name":"Nước suối","category":"Khác","prices":{"S":10000,"M":10000,"L":10000}}
+st: 201
+
+## TOP_05 Thêm topping thiếu tên
+> POST /api/toppings
+auth: tokenQL
+body: {"price":5000}
+st: 400
+
+## TOP_06 Thêm topping giá âm
+> POST /api/toppings
+auth: tokenQL
+body: {"name":"Thạch cà phê","price":-1000}
+st: 400
+
+## MOVE_07 Chuyển order đã thanh toán sang bàn khác
+> POST /api/orders/{{orderPaid}}/move
+auth: tokenNV
+body: {"toTableId":9}
+st: 409
+
+## MRG_07 Gộp order đã cất (món đã khóa) vào order đang gọi món
+> POST /api/orders/{{orderNoB6}}/merge
+auth: tokenNV
+body: {"fromOrderNo":"{{orderNoB4}}"}
+st: 200
+t: Có 2 dòng, tổng 60.000 | pm.expect(j.lines).to.have.lengthOf(2); pm.expect(j.total).to.eql(60000)
+t: Dòng gộp sang vẫn khóa | pm.expect(j.lines.find(l => l.menuItemId === 3).locked).to.be.true
+
+## PROV_05 Tạm tính order không tồn tại
+> GET /api/orders/OD9999/provisional
+auth: tokenNV
+st: 404
+
+## RPT_04 Báo cáo món bán chạy ngày không có hóa đơn
+> GET /api/reports/top-items?date=2020-01-01
+auth: tokenQL
+st: 200
+t: Danh sách rỗng, tổng 0 | pm.expect(j.items).to.have.lengthOf(0); pm.expect(j.totalRevenue).to.eql(0)
+
+## SEC_01 Gọi đường dẫn API không tồn tại
+> GET /api/khong-ton-tai
+auth: tokenNV
+st: 404
+
+## SEC_02 Chuỗi tấn công SQL injection ở ô đăng nhập
+> POST /api/auth/login
+body: {"username":"' OR 1=1 --","password":"' OR 1=1 --"}
+st: 401
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## SEC_03 Nhật ký không chứa mật khẩu của tài khoản vừa tạo
+> GET /api/audit
+auth: tokenQL
+st: 200
+t: Có bản ghi TaoTaiKhoan | pm.expect(j.some(a => a.action === 'TaoTaiKhoan')).to.be.true
+t: Không chứa mật khẩu | ['Admin@123', 'Nv3@123', '"123456"'].forEach(p => pm.expect(pm.response.text()).to.not.include(p))
+
+# 15 Đăng xuất
+## OUT_01 Nhân viên đăng xuất
+> POST /api/auth/logout
+auth: tokenNV
+st: 200
+
+## OUT_02 Dùng lại token đã đăng xuất
+> GET /api/tables
+auth: tokenNV
+st: 401
+
+# 16 Quản trị và ca bổ sung đợt 2
+## SETUP_29 Khởi tạo lại dữ liệu mẫu cho đợt 2
+> POST /api/test/reset
+st: 200
+
+## SETUP_30 Đăng nhập lại Quản lý
+> POST /api/auth/login
+body: {"username":"quanly","password":"Admin@123"}
+st: 200
+set: tokenQL | j.token
+
+## SETUP_31 Đăng nhập lại nhanvien1
+> POST /api/auth/login
+body: {"username":"nhanvien1","password":"Nv@123"}
+st: 200
+set: tokenNV | j.token
+
+## SETUP_32 Đăng nhập lại nhanvien2
+> POST /api/auth/login
+body: {"username":"nhanvien2","password":"Nv@123"}
+st: 200
+set: tokenNV2 | j.token
+
+## ORD_11 Tạo order cho bàn 11 (trên biên)
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":11}
+st: 404
+
+## TBL_04 Quản lý thêm bàn không nhập tên
+> POST /api/tables
+auth: tokenQL
+body: {}
+st: 201
+t: Tự đặt tên Bàn 11 | pm.expect(j.name).to.eql('Bàn 11')
+set: tableNew | j.id
+
+## TBL_05 Quản lý thêm bàn có tên riêng
+> POST /api/tables
+auth: tokenQL
+body: {"name":"Sân vườn"}
+st: 201
+t: Lưu đúng tên | pm.expect(j.name).to.eql('Sân vườn')
+set: tableDel | j.id
+
+## TBL_06 Thêm bàn trùng tên, khác hoa thường
+> POST /api/tables
+auth: tokenQL
+body: {"name":"BÀN 1"}
+st: 409
+
+## TBL_07 Nhân viên thêm bàn
+> POST /api/tables
+auth: tokenNV
+body: {"name":"Bàn thử"}
+st: 403
+
+## TBL_08 Quản lý đổi tên bàn
+> PUT /api/tables/{{tableNew}}
+auth: tokenQL
+body: {"name":"Bàn VIP"}
+st: 200
+t: Tên mới là Bàn VIP | pm.expect(j.name).to.eql('Bàn VIP')
+
+## TBL_09 Đổi tên bàn trùng bàn khác
+> PUT /api/tables/{{tableNew}}
+auth: tokenQL
+body: {"name":"Bàn 2"}
+st: 409
+
+## TBL_10 Đổi tên bàn thành rỗng
+> PUT /api/tables/{{tableNew}}
+auth: tokenQL
+body: {"name":""}
+st: 400
+
+## TBL_11 Đổi tên bàn không tồn tại
+> PUT /api/tables/999
+auth: tokenQL
+body: {"name":"Bàn lạ"}
+st: 404
+
+## TBL_12 Nhân viên đổi tên bàn
+> PUT /api/tables/{{tableNew}}
+auth: tokenNV
+body: {"name":"Bàn thử"}
+st: 403
+
+## TBL_13 Sơ đồ bàn sau khi thêm và đổi tên
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Có 12 bàn | pm.expect(j).to.have.lengthOf(12)
+t: Có Bàn VIP và Sân vườn, đều trống | ['Bàn VIP', 'Sân vườn'].forEach(n => pm.expect(j.find(b => b.name === n).status).to.eql('Trong'))
+t: Bàn 1 và Bàn 2 giữ nguyên tên | pm.expect(j.filter(b => b.name === 'Bàn 1' || b.name === 'Bàn 2')).to.have.lengthOf(2)
+
+## ORD_12 Tạo order cho bàn vừa thêm
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":{{tableNew}}}
+st: 201
+t: Order ghi đúng tên bàn | pm.expect(j.tableName).to.eql('Bàn VIP')
+set: orderCx | j.orderNo
+
+## TBL_14 Xóa bàn đang có order
+> DELETE /api/tables/{{tableNew}}
+auth: tokenQL
+st: 409
+
+## TBL_15 Nhân viên xóa bàn
+> DELETE /api/tables/{{tableDel}}
+auth: tokenNV
+st: 403
+
+## TBL_16 Quản lý xóa bàn trống
+> DELETE /api/tables/{{tableDel}}
+auth: tokenQL
+st: 200
+
+## TBL_17 Sơ đồ bàn sau khi xóa
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Còn 11 bàn, không còn Sân vườn | pm.expect(j).to.have.lengthOf(11); pm.expect(j.some(b => b.name === 'Sân vườn')).to.be.false
+t: Bàn VIP vẫn còn và đang có khách | pm.expect(j.find(b => b.name === 'Bàn VIP').status).to.eql('CoKhach')
+
+## TBL_18 Xóa bàn không tồn tại
+> DELETE /api/tables/999
+auth: tokenQL
+st: 404
+
+## ITEM_21 Thêm món không gửi mã món
+> POST /api/orders/{{orderCx}}/items
+auth: tokenNV
+body: {"size":"M","quantity":1}
+st: 400
+
+## SETUP_33 Gọi Cà phê sữa S cho Bàn VIP
+> POST /api/orders/{{orderCx}}/items
+auth: tokenNV
+body: {"menuItemId":3,"size":"S","quantity":1}
+st: 201
+
+## CAN_03 Hủy order chưa cất, không nhập lý do
+> POST /api/orders/{{orderCx}}/cancel
+auth: tokenNV
+body: {"reason":""}
+st: 400
+
+## CAN_04 Nhân viên hủy order chưa cất, có lý do
+> POST /api/orders/{{orderCx}}/cancel
+auth: tokenNV
+body: {"reason":"Khách đổi ý, không gọi nữa"}
+st: 200
+t: Trạng thái Cancelled | pm.expect(j.status).to.eql('Cancelled')
+t: Lưu lý do và người hủy | pm.expect(j.cancelReason).to.eql('Khách đổi ý, không gọi nữa'); pm.expect(j.cancelledBy).to.eql('nhanvien1')
+
+## CAN_05 Bàn trống lại sau khi hủy order chưa cất
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Bàn VIP trở về Trống | pm.expect(j.find(b => b.name === 'Bàn VIP').status).to.eql('Trong')
+
+## SETUP_34 Tạo order bàn 5
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":5}
+st: 201
+set: orderTp | j.orderNo
+
+## TOP_07 Quản lý sửa giá topping
+> PUT /api/toppings/3
+auth: tokenQL
+body: {"price":9000}
+st: 200
+t: Giá mới 9.000, tên giữ nguyên | pm.expect(j.price).to.eql(9000); pm.expect(j.name).to.eql('Pudding trứng')
+
+## ITEM_22 Gọi món kèm topping vừa đổi giá
+> POST /api/orders/{{orderTp}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1,"toppingIds":[3]}
+st: 201
+t: Đơn giá 30.000 + 9.000 = 39.000 | pm.expect(j.unitPrice).to.eql(39000); pm.expect(j.lineTotal).to.eql(39000)
+
+## TOP_08 Sửa giá topping thành 0 đồng
+> PUT /api/toppings/3
+auth: tokenQL
+body: {"price":0}
+st: 400
+
+## TOP_09 Đổi tên topping trùng topping khác
+> PUT /api/toppings/3
+auth: tokenQL
+body: {"name":"Thạch dừa"}
+st: 409
+
+## TOP_10 Sửa topping không tồn tại
+> PUT /api/toppings/999
+auth: tokenQL
+body: {"price":5000}
+st: 404
+
+## TOP_11 Nhân viên sửa topping
+> PUT /api/toppings/3
+auth: tokenNV
+body: {"price":1000}
+st: 403
+
+## TOP_12 Quản lý ngừng bán topping
+> PUT /api/toppings/3
+auth: tokenQL
+body: {"active":false}
+st: 200
+t: Topping chuyển sang ngừng bán, giá giữ 9.000 | pm.expect(j.active).to.be.false; pm.expect(j.price).to.eql(9000)
+
+## ITEM_23 Gọi món kèm topping đang ngừng bán
+> POST /api/orders/{{orderTp}}/items
+auth: tokenNV
+body: {"menuItemId":1,"size":"M","quantity":1,"toppingIds":[3]}
+st: 400
+
+## TOP_13 Nhân viên xóa topping
+> DELETE /api/toppings/3
+auth: tokenNV
+st: 403
+
+## TOP_14 Quản lý xóa topping
+> DELETE /api/toppings/3
+auth: tokenQL
+st: 200
+
+## TOP_15 Xóa lại topping đã xóa
+> DELETE /api/toppings/3
+auth: tokenQL
+st: 404
+
+## ORD_13 Dòng món cũ giữ topping đã xóa
+> GET /api/orders/{{orderTp}}
+auth: tokenNV
+st: 200
+t: Vẫn 1 dòng có Pudding trứng 9.000 | pm.expect(j.lines).to.have.lengthOf(1); pm.expect(j.lines[0].toppings[0].name).to.eql('Pudding trứng'); pm.expect(j.lines[0].toppings[0].price).to.eql(9000)
+t: Tổng order 39.000 | pm.expect(j.total).to.eql(39000)
+
+## SETUP_35 Tạo order bàn 6
+> POST /api/orders
+auth: tokenNV
+body: {"tableId":6}
+st: 201
+set: orderMn | j.orderNo
+
+## SETUP_36 Gọi Sinh tố bơ S cho bàn 6
+> POST /api/orders/{{orderMn}}/items
+auth: tokenNV
+body: {"menuItemId":4,"size":"S","quantity":1}
+st: 201
+
+## SETUP_37 Thanh toán chuyển khoản bàn 6
+> POST /api/orders/{{orderMn}}/payments
+auth: tokenNV
+body: {"method":"Transfer"}
+st: 201
+set: invoiceMn | j.invoiceNo
+
+## ORD_14 Danh sách order đang phục vụ
+> GET /api/orders
+auth: tokenNV
+st: 200
+t: Chỉ gồm order Open hoặc Held | j.forEach(o => pm.expect(['Open', 'Held']).to.include(o.status))
+t: Có order bàn 5 | pm.expect(j.map(o => o.orderNo)).to.include(pm.environment.get('orderTp'))
+t: Không có order đã hủy, đã thanh toán | pm.expect(j.map(o => o.orderNo)).to.not.include(pm.environment.get('orderCx')); pm.expect(j.map(o => o.orderNo)).to.not.include(pm.environment.get('orderMn'))
+
+## ORD_15 Xem danh sách order khi chưa đăng nhập
+> GET /api/orders
+st: 401
+
+## MENU_25 Nhân viên xóa món
+> DELETE /api/menu/4
+auth: tokenNV
+st: 403
+
+## MENU_26 Quản lý xóa món
+> DELETE /api/menu/4
+auth: tokenQL
+st: 200
+
+## MENU_27 Xem chi tiết món đã xóa
+> GET /api/menu/4
+auth: tokenNV
+st: 404
+
+## MENU_28 Gọi món đã xóa khỏi thực đơn
+> POST /api/orders/{{orderTp}}/items
+auth: tokenNV
+body: {"menuItemId":4,"size":"S","quantity":1}
+st: 404
+
+## MENU_29 Xóa món không tồn tại
+> DELETE /api/menu/999
+auth: tokenQL
+st: 404
+
+## INV_20 Hóa đơn cũ giữ tên và giá món đã xóa
+> GET /api/invoices/{{invoiceMn}}
+auth: tokenNV
+st: 200
+t: Dòng món vẫn là Sinh tố bơ S | pm.expect(j.lines[0].name).to.eql('Sinh tố bơ'); pm.expect(j.lines[0].size).to.eql('S')
+t: Tổng hóa đơn 35.000 | pm.expect(j.total).to.eql(35000)
+
+## USR_23 Tên đăng nhập 4 ký tự (biên dưới)
+> POST /api/users
+auth: tokenQL
+body: {"username":"nv04","password":"123456","fullName":"Phạm Văn An","role":"NhanVien"}
+st: 201
+t: Tạo đúng tên đăng nhập | pm.expect(j.username).to.eql('nv04')
+
+## USR_24 Quản lý tạo tài khoản vai trò Quản lý
+> POST /api/users
+auth: tokenQL
+body: {"username":"quanly2","password":"Ql2@123","fullName":"Quản lý ca tối","role":"QuanLy"}
+st: 201
+t: Vai trò là QuanLy | pm.expect(j.role).to.eql('QuanLy')
+t: Không trả mật khẩu | pm.expect(j).to.not.have.property('password')
+
+## USR_25 Đăng nhập bằng tài khoản Quản lý mới
+> POST /api/auth/login
+body: {"username":"quanly2","password":"Ql2@123"}
+st: 200
+t: Vai trò là QuanLy | pm.expect(j.role).to.eql('QuanLy')
+set: tokenQL2 | j.token
+
+## USR_26 Quản lý mới xem được doanh thu
+> GET /api/revenue/daily
+auth: tokenQL2
+st: 200
+t: Doanh thu 35.000 của hóa đơn bàn 6 | pm.expect(j.total).to.eql(35000)
+
+## USR_27 Nhân viên sửa tài khoản khác
+> PUT /api/users/nhanvien2
+auth: tokenNV
+body: {"password":"Hack@123"}
+st: 403
+
+## USR_28 Quản lý sửa họ tên nhân viên
+> PUT /api/users/nhanvien1
+auth: tokenQL
+body: {"fullName":"Nguyễn Thị Hoa"}
+st: 200
+t: Họ tên mới, vai trò giữ nguyên | pm.expect(j.fullName).to.eql('Nguyễn Thị Hoa'); pm.expect(j.role).to.eql('NhanVien')
+t: Không trả mật khẩu | pm.expect(j).to.not.have.property('password')
+
+## USR_29 Đặt lại mật khẩu 5 ký tự (dưới biên)
+> PUT /api/users/nv04
+auth: tokenQL
+body: {"password":"12345"}
+st: 400
+
+## USR_30 Đặt lại mật khẩu hợp lệ
+> PUT /api/users/nv04
+auth: tokenQL
+body: {"password":"Moi@456"}
+st: 200
+t: Không trả mật khẩu | pm.expect(pm.response.text()).to.not.include('Moi@456')
+
+## USR_31 Đăng nhập bằng mật khẩu cũ sau khi đặt lại
+> POST /api/auth/login
+body: {"username":"nv04","password":"123456"}
+st: 401
+t: Không trả token | pm.expect(j.token).to.be.undefined
+
+## USR_32 Đăng nhập bằng mật khẩu mới
+> POST /api/auth/login
+body: {"username":"nv04","password":"Moi@456"}
+st: 200
+t: Có token, vai trò NhanVien | pm.expect(j.token).to.be.a('string').and.not.empty; pm.expect(j.role).to.eql('NhanVien')
+
+## USR_33 Quản lý tự đổi vai trò của chính mình
+> PUT /api/users/quanly
+auth: tokenQL
+body: {"role":"NhanVien"}
+st: 400
+
+## USR_34 Sửa tài khoản với vai trò không hợp lệ
+> PUT /api/users/nv04
+auth: tokenQL
+body: {"role":"ThuNgan"}
+st: 400
+
+## USR_35 Sửa tài khoản không tồn tại
+> PUT /api/users/khongco
+auth: tokenQL
+body: {"fullName":"Không Có"}
+st: 404
+
+## USR_36 Quản lý nâng nhanvien2 lên Quản lý
+> PUT /api/users/nhanvien2
+auth: tokenQL
+body: {"role":"QuanLy"}
+st: 200
+t: Vai trò là QuanLy | pm.expect(j.role).to.eql('QuanLy')
+
+## USR_37 Vai trò mới có hiệu lực ngay với phiên đang mở
+> GET /api/revenue/daily
+auth: tokenNV2
+st: 200
+t: Xem được doanh thu | pm.expect(j.total).to.eql(35000)
+
+## AUD_04 Nhật ký ghi việc sửa tài khoản và hủy order chưa cất
+> GET /api/audit
+auth: tokenQL
+st: 200
+t: Có bản ghi sửa tài khoản nv04 của quanly | pm.expect(j.some(a => a.action === 'SuaTaiKhoan' && a.target === 'nv04' && a.user === 'quanly')).to.be.true
+t: Có bản ghi hủy order kèm lý do | pm.expect(j.some(a => a.action === 'HuyOrder' && a.target === pm.environment.get('orderCx') && a.detail === 'Khách đổi ý, không gọi nữa')).to.be.true
+t: Không chứa mật khẩu | ['Moi@456', 'Ql2@123', 'Hack@123'].forEach(p => pm.expect(pm.response.text()).to.not.include(p))
+
+## SET_01 Nhân viên xem thông tin cửa hàng
+> GET /api/settings
+auth: tokenNV
+st: 200
+t: Đúng dữ liệu mẫu | pm.expect(j.shopName).to.eql('Quán MIN'); pm.expect(j.bankBin).to.eql('970422'); pm.expect(j.accountNo).to.eql('0123456789')
+
+## SET_02 Xem thông tin cửa hàng khi chưa đăng nhập
+> GET /api/settings
+st: 401
+
+## SET_03 Nhân viên sửa tài khoản nhận chuyển khoản
+> PUT /api/settings
+auth: tokenNV
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"9999999999","accountName":"Nhan Vien"}
+st: 403
+
+## SET_04 Quản lý đổi tài khoản nhận chuyển khoản
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","address":"12 Nguyễn Trãi","phone":"0909 123 456","bankBin":"970436","bankName":"Vietcombank","accountNo":"1012345678","accountName":"nguyen van min"}
+st: 200
+t: Lưu đúng ngân hàng và số tài khoản | pm.expect(j.bankBin).to.eql('970436'); pm.expect(j.accountNo).to.eql('1012345678')
+t: Tên chủ tài khoản được viết hoa | pm.expect(j.accountName).to.eql('NGUYEN VAN MIN')
+
+## SET_05 Mã QR của phiếu tạm tính dùng tài khoản mới
+> GET /api/orders/{{orderTp}}/provisional
+auth: tokenNV
+st: 200
+t: QR dùng tài khoản mới, số tiền 39.000 | pm.expect(j.qr.bankAccount).to.eql('1012345678'); pm.expect(j.qr.bankBin).to.eql('970436'); pm.expect(j.qr.amount).to.eql(39000)
+t: Chuỗi VietQR chứa tài khoản mới | pm.expect(j.qr.qrData).to.include('970436'); pm.expect(j.qr.qrData).to.include('1012345678')
+
+## SET_06 Số tài khoản 5 chữ số (dưới biên)
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"12345","accountName":"NGUYEN VAN MIN"}
+st: 400
+
+## SET_07 Số tài khoản 6 chữ số (biên dưới)
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"123456","accountName":"NGUYEN VAN MIN"}
+st: 200
+t: Lưu đúng số tài khoản | pm.expect(j.accountNo).to.eql('123456')
+
+## SET_08 Số tài khoản 19 chữ số (biên trên)
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"1234567890123456789","accountName":"NGUYEN VAN MIN"}
+st: 200
+t: Lưu đúng số tài khoản | pm.expect(j.accountNo).to.eql('1234567890123456789')
+
+## SET_09 Số tài khoản 20 chữ số (trên biên)
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"12345678901234567890","accountName":"NGUYEN VAN MIN"}
+st: 400
+
+## SET_10 Mã ngân hàng chỉ có 5 chữ số
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"97043","bankName":"Vietcombank","accountNo":"1012345678","accountName":"NGUYEN VAN MIN"}
+st: 400
+
+## SET_11 Thiếu tên chủ tài khoản
+> PUT /api/settings
+auth: tokenQL
+body: {"shopName":"Quán MIN","bankBin":"970436","bankName":"Vietcombank","accountNo":"1012345678","accountName":""}
+st: 400
+
+## CLR_01 Xóa dữ liệu bán hàng khi chưa đăng nhập
+> POST /api/admin/clear-sales
+st: 401
+
+## CLR_02 Nhân viên xóa dữ liệu bán hàng
+> POST /api/admin/clear-sales
+auth: tokenNV
+st: 403
+
+## CLR_03 Hóa đơn còn nguyên sau khi nhân viên bị từ chối
+> GET /api/invoices/{{invoiceMn}}
+auth: tokenNV
+st: 200
+t: Hóa đơn vẫn đã thanh toán, tổng 35.000 | pm.expect(j.status).to.eql('Paid'); pm.expect(j.total).to.eql(35000)
+
+## CLR_04 Quản lý xóa dữ liệu bán hàng
+> POST /api/admin/clear-sales
+auth: tokenQL
+st: 200
+
+## CLR_05 Không còn order đang phục vụ
+> GET /api/orders
+auth: tokenNV
+st: 200
+t: Danh sách rỗng | pm.expect(j).to.be.an('array').with.lengthOf(0)
+
+## CLR_06 Không còn hóa đơn
+> GET /api/invoices
+auth: tokenQL
+st: 200
+t: Danh sách rỗng | pm.expect(j).to.be.an('array').with.lengthOf(0)
+
+## CLR_07 Doanh thu trong ngày về 0
+> GET /api/revenue/daily
+auth: tokenQL
+st: 200
+t: Tổng 0, không có hóa đơn | pm.expect(j.total).to.eql(0); pm.expect(j.invoiceCount).to.eql(0)
+
+## CLR_08 Mọi bàn trở về Trống
+> GET /api/tables
+auth: tokenNV
+st: 200
+t: Còn 11 bàn, đều Trống | pm.expect(j).to.have.lengthOf(11); j.forEach(b => pm.expect(b.status).to.eql('Trong'))
+
+## CLR_09 Thực đơn được giữ nguyên
+> GET /api/menu
+auth: tokenNV
+st: 200
+t: Còn đủ 3 món | pm.expect(j.map(m => m.name)).to.eql(['Trà sữa truyền thống', 'Trà đào cam sả', 'Cà phê sữa'])
+
+## CLR_10 Tài khoản được giữ nguyên
+> GET /api/users
+auth: tokenQL
+st: 200
+t: Còn đủ 5 tài khoản | pm.expect(j.map(u => u.username).sort()).to.eql(['nhanvien1', 'nhanvien2', 'nv04', 'quanly', 'quanly2'])

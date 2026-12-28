@@ -1,0 +1,3025 @@
+{
+    "collection":  "QuanMIN ORDER API",
+    "environment":  "QuanMIN-Local",
+    "baseUrl":  "http://localhost:5080",
+    "startedAt":  "2026-12-02T14:38:29+07:00",
+    "requests":  231,
+    "testCases":  202,
+    "setupRequests":  29,
+    "passedCases":  199,
+    "failedCases":  3,
+    "checksTotal":  812,
+    "checksPassed":  806,
+    "caseChecksTotal":  725,
+    "caseChecksPassed":  719,
+    "maxResponseMs":  20,
+    "avgResponseMs":  3.3,
+    "results":  [
+                    {
+                        "id":  "SETUP_00",
+                        "name":  "Khởi tạo lại dữ liệu mẫu",
+                        "folder":  "00 Chuẩn bị",
+                        "status":  200,
+                        "ms":  6,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SYS_01",
+                        "name":  "Kiểm tra máy chủ hoạt động",
+                        "folder":  "00 Chuẩn bị",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_01",
+                        "name":  "Đăng nhập Quản lý đúng tài khoản",
+                        "folder":  "01 Đăng nhập",
+                        "status":  200,
+                        "ms":  9,
+                        "passed":  6,
+                        "total":  6,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_02",
+                        "name":  "Đăng nhập Nhân viên 1 đúng tài khoản",
+                        "folder":  "01 Đăng nhập",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_03",
+                        "name":  "Đăng nhập Nhân viên 2 đúng tài khoản",
+                        "folder":  "01 Đăng nhập",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_04",
+                        "name":  "Đăng nhập sai mật khẩu",
+                        "folder":  "01 Đăng nhập",
+                        "status":  401,
+                        "ms":  4,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_05",
+                        "name":  "Đăng nhập thiếu mật khẩu",
+                        "folder":  "01 Đăng nhập",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_06",
+                        "name":  "Đăng nhập body rỗng",
+                        "folder":  "01 Đăng nhập",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_07",
+                        "name":  "Đăng nhập JSON sai cú pháp",
+                        "folder":  "01 Đăng nhập",
+                        "status":  400,
+                        "ms":  20,
+                        "passed":  2,
+                        "total":  4,
+                        "result":  "Fail",
+                        "failures":  [
+                                         "Content-Type là application/json: mong đợi chứa \"application/json\", thực tế \"text/plain; charset=utf-8\"",
+                                         "Không lộ chi tiết lỗi máy chủ: không mong đợi chứa \"Exception\", thực tế: \"Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter \\\"LoginReq req\\\" from the request body as JSON. ---\u003e System.Text.Json.JsonException: The JSON object contains a trailing comma at the end which is not supported in this mode…\""
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_08",
+                        "name":  "Đăng nhập tài khoản không tồn tại",
+                        "folder":  "01 Đăng nhập",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TBL_01",
+                        "name":  "Xem danh sách bàn",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  200,
+                        "ms":  7,
+                        "passed":  6,
+                        "total":  6,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TBL_02",
+                        "name":  "Xem bàn khi không gửi token",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TBL_03",
+                        "name":  "Xem bàn với token giả",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_01",
+                        "name":  "Xem thực đơn, mỗi món đủ 3 size",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  200,
+                        "ms":  5,
+                        "passed":  6,
+                        "total":  6,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_02",
+                        "name":  "Xem chi tiết món số 1",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_03",
+                        "name":  "Xem món không tồn tại",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_04",
+                        "name":  "Xem danh sách topping",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  200,
+                        "ms":  6,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_05",
+                        "name":  "Quản lý thêm món mới hợp lệ",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  201,
+                        "ms":  5,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_06",
+                        "name":  "Nhân viên thêm món (không có quyền)",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_07",
+                        "name":  "Thêm món thiếu size L",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_08",
+                        "name":  "Thêm món có giá âm",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_09",
+                        "name":  "Thêm món giá size S lớn hơn size L",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_10",
+                        "name":  "Thêm món trùng tên",
+                        "folder":  "02 Bàn và thực đơn",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_01",
+                        "name":  "Tạo order cho bàn 1",
+                        "folder":  "03 Order",
+                        "status":  201,
+                        "ms":  15,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_02",
+                        "name":  "Tạo order trùng bàn đang có khách",
+                        "folder":  "03 Order",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_03",
+                        "name":  "Tạo order cho bàn không tồn tại",
+                        "folder":  "03 Order",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_04",
+                        "name":  "Tạo order không chọn bàn",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_05",
+                        "name":  "Tạo order khi chưa đăng nhập",
+                        "folder":  "03 Order",
+                        "status":  401,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_06",
+                        "name":  "Bàn 1 chuyển sang Có khách",
+                        "folder":  "03 Order",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_01",
+                        "name":  "Thêm Trà sữa size L, 2 topping, có ghi chú",
+                        "folder":  "03 Order",
+                        "status":  201,
+                        "ms":  7,
+                        "passed":  7,
+                        "total":  7,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_02",
+                        "name":  "Thêm Cà phê sữa size S",
+                        "folder":  "03 Order",
+                        "status":  201,
+                        "ms":  4,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_03",
+                        "name":  "Thêm món với size không hợp lệ (XL)",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_04",
+                        "name":  "Thêm món số lượng 0",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_05",
+                        "name":  "Thêm món số lượng âm",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_06",
+                        "name":  "Thêm món số lượng sai kiểu (chuỗi)",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  8,
+                        "passed":  2,
+                        "total":  4,
+                        "result":  "Fail",
+                        "failures":  [
+                                         "Content-Type là application/json: mong đợi chứa \"application/json\", thực tế \"text/plain; charset=utf-8\"",
+                                         "Không lộ chi tiết lỗi máy chủ: không mong đợi chứa \"Exception\", thực tế: \"Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter \\\"LineReq req\\\" from the request body as JSON. ---\u003e System.Text.Json.JsonException: The JSON value could not be converted to LineReq. Path: $.quantity…\""
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_07",
+                        "name":  "Thêm món không có trong thực đơn",
+                        "folder":  "03 Order",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_08",
+                        "name":  "Thêm topping không tồn tại",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_09",
+                        "name":  "Ghi chú dài 201 ký tự",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_10",
+                        "name":  "Số lượng 101 (vượt biên trên)",
+                        "folder":  "03 Order",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_11",
+                        "name":  "Số lượng 100 (đúng biên trên)",
+                        "folder":  "03 Order",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_12",
+                        "name":  "Xóa món chưa khóa",
+                        "folder":  "03 Order",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_13",
+                        "name":  "Sửa món chưa khóa (đổi size, số lượng, ghi chú)",
+                        "folder":  "03 Order",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_14",
+                        "name":  "Xem lại order, kiểm tra tổng tiền",
+                        "folder":  "03 Order",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_01",
+                        "name":  "Cất hóa đơn, các món bị khóa",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_02",
+                        "name":  "Nhân viên sửa món đã khóa",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_03",
+                        "name":  "Nhân viên xóa món đã khóa",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_04",
+                        "name":  "Nhân viên hủy order đã khóa",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_05",
+                        "name":  "Xem lại order: dữ liệu không đổi",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_06",
+                        "name":  "Khách gọi thêm món vào order đã cất",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_07",
+                        "name":  "Quản lý sửa món đã khóa",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_01",
+                        "name":  "Tạo order bàn 2 (chưa có món)",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "HOLD_08",
+                        "name":  "Cất hóa đơn khi order chưa có món",
+                        "folder":  "04 Cất hóa đơn và khóa món",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_02",
+                        "name":  "Gọi Trà đào cam sả size S cho bàn 2",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_03",
+                        "name":  "Cất hóa đơn bàn 2",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_01",
+                        "name":  "Nhân viên tự cấp quyền",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_02",
+                        "name":  "Quản lý cấp quyền sửa món đã khóa cho nhanvien2",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  200,
+                        "ms":  14,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_03",
+                        "name":  "Cấp quyền không hợp lệ",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  400,
+                        "ms":  6,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_04",
+                        "name":  "Cấp quyền cho tài khoản không tồn tại",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_05",
+                        "name":  "nhanvien2 (đã được cấp quyền) sửa món đã khóa",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_06",
+                        "name":  "nhanvien1 (chưa được cấp quyền) sửa cùng món",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "CAN_01",
+                        "name":  "Hủy order không nhập lý do",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "CAN_02",
+                        "name":  "nhanvien2 hủy order bàn 2 có lý do",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_07",
+                        "name":  "Quản lý thu hồi quyền của nhanvien2",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_08",
+                        "name":  "nhanvien2 sửa món đã khóa sau khi bị thu hồi quyền",
+                        "folder":  "05 Cấp quyền nhân viên",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_04",
+                        "name":  "Tạo order bàn 3",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_05",
+                        "name":  "Gọi 2 Trà đào cam sả size L cho bàn 3 (80.000)",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_06",
+                        "name":  "Tạo order bàn 4",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_07",
+                        "name":  "Gọi Cà phê sữa size S cho bàn 4 (20.000)",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_08",
+                        "name":  "Tạo order bàn 5 (chưa có món)",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_01",
+                        "name":  "Tiền mặt khách đưa không đủ",
+                        "folder":  "06 Thanh toán",
+                        "status":  400,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_02",
+                        "name":  "Phương thức thanh toán không hợp lệ",
+                        "folder":  "06 Thanh toán",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_03",
+                        "name":  "Mệnh giá tiền không tồn tại (300.000)",
+                        "folder":  "06 Thanh toán",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_04",
+                        "name":  "Thanh toán tiền mặt bằng mệnh giá 200.000, tính tiền thừa",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  8,
+                        "passed":  7,
+                        "total":  7,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_05",
+                        "name":  "Thanh toán lại order đã thanh toán",
+                        "folder":  "06 Thanh toán",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_06",
+                        "name":  "Bàn 1 trở lại Trống sau thanh toán",
+                        "folder":  "06 Thanh toán",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_07",
+                        "name":  "Thanh toán chuyển khoản, sinh mã QR",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  7,
+                        "total":  7,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_08",
+                        "name":  "Khách đưa đúng số tiền (biên: tiền thừa = 0)",
+                        "folder":  "06 Thanh toán",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_09",
+                        "name":  "Thanh toán order đã hủy",
+                        "folder":  "06 Thanh toán",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_10",
+                        "name":  "Thanh toán order chưa có món",
+                        "folder":  "06 Thanh toán",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_01",
+                        "name":  "Nhân viên tra cứu hóa đơn theo số order",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  7,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_02",
+                        "name":  "Tra cứu hóa đơn với số order không tồn tại",
+                        "folder":  "07 Hóa đơn",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_03",
+                        "name":  "Xem chi tiết hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_04",
+                        "name":  "Nhân viên in lại hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  12,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_05",
+                        "name":  "Nhân viên sửa hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  403,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_06",
+                        "name":  "Nhân viên hủy hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_01",
+                        "name":  "Quản lý xem doanh thu hôm nay (trước khi sửa)",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  7,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_07",
+                        "name":  "Quản lý sửa số lượng trong hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  6,
+                        "total":  6,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_08",
+                        "name":  "Sửa dòng không có trong hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_09",
+                        "name":  "Sửa số lượng âm trong hóa đơn",
+                        "folder":  "07 Hóa đơn",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_02",
+                        "name":  "Doanh thu cập nhật theo hóa đơn đã sửa",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_10",
+                        "name":  "Hủy hóa đơn không nhập lý do",
+                        "folder":  "07 Hóa đơn",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_11",
+                        "name":  "Quản lý hủy hóa đơn chuyển khoản",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_03",
+                        "name":  "Doanh thu trừ hóa đơn đã hủy",
+                        "folder":  "07 Hóa đơn",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_12",
+                        "name":  "In hóa đơn đã hủy",
+                        "folder":  "07 Hóa đơn",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_13",
+                        "name":  "Hủy lại hóa đơn đã hủy",
+                        "folder":  "07 Hóa đơn",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_04",
+                        "name":  "Nhân viên xem doanh thu",
+                        "folder":  "08 Doanh thu",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_05",
+                        "name":  "Xem doanh thu khi chưa đăng nhập",
+                        "folder":  "08 Doanh thu",
+                        "status":  401,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_06",
+                        "name":  "Ngày sai định dạng",
+                        "folder":  "08 Doanh thu",
+                        "status":  400,
+                        "ms":  5,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_07",
+                        "name":  "Doanh thu ngày không có hóa đơn",
+                        "folder":  "08 Doanh thu",
+                        "status":  200,
+                        "ms":  13,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_01",
+                        "name":  "Quản lý xem danh sách tài khoản",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_02",
+                        "name":  "Nhân viên xem danh sách tài khoản",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_03",
+                        "name":  "Quản lý tạo tài khoản nhân viên mới",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  201,
+                        "ms":  4,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_04",
+                        "name":  "Tạo tài khoản trùng tên đăng nhập",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_05",
+                        "name":  "Mật khẩu 5 ký tự (dưới biên)",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_06",
+                        "name":  "Mật khẩu 6 ký tự (đúng biên)",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_07",
+                        "name":  "Tên đăng nhập có khoảng trắng, chữ hoa",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_08",
+                        "name":  "Vai trò không hợp lệ",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_09",
+                        "name":  "Đăng nhập bằng tài khoản vừa tạo",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_10",
+                        "name":  "Quản lý khóa tài khoản nhanvien3",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  200,
+                        "ms":  7,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_11",
+                        "name":  "Phiên đăng nhập cũ của tài khoản bị khóa",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_12",
+                        "name":  "Đăng nhập tài khoản đã khóa (mật khẩu đúng)",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_13",
+                        "name":  "Quản lý tự khóa chính mình",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  400,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_14",
+                        "name":  "Nhân viên khóa tài khoản khác",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_15",
+                        "name":  "Quản lý mở khóa nhanvien3",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_16",
+                        "name":  "Đăng nhập lại sau khi mở khóa",
+                        "folder":  "09 Nhân viên và tài khoản",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_09",
+                        "name":  "Tạo order bàn 6",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_11",
+                        "name":  "Nhân viên sửa giá món",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  403,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_12",
+                        "name":  "Quản lý đặt Trà đào cam sả tạm ngừng bán",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_13",
+                        "name":  "Gọi món đang tạm ngừng bán",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  409,
+                        "ms":  4,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_14",
+                        "name":  "Quản lý mở bán lại món",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_15",
+                        "name":  "Gọi món sau khi mở bán lại",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_16",
+                        "name":  "Quản lý tăng giá Trà đào cam sả",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_17",
+                        "name":  "Dòng món đã gọi giữ giá cũ sau khi đổi giá",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  200,
+                        "ms":  8,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_18",
+                        "name":  "Trạng thái món không hợp lệ",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  400,
+                        "ms":  16,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_19",
+                        "name":  "Sửa giá giảm dần theo size",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_20",
+                        "name":  "Giá món không bị đổi sau yêu cầu sai",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_01",
+                        "name":  "Quản lý thêm topping mới",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  201,
+                        "ms":  4,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_02",
+                        "name":  "Thêm topping trùng tên",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_03",
+                        "name":  "Topping giá 0 đồng",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_04",
+                        "name":  "Nhân viên thêm topping",
+                        "folder":  "10 Thực đơn nâng cao",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_10",
+                        "name":  "Tạo order bàn 7",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_11",
+                        "name":  "Gọi Cà phê sữa size L cho bàn 7 (30.000)",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_01",
+                        "name":  "Chuyển order bàn 6 sang bàn 8",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_02",
+                        "name":  "Trạng thái bàn sau khi chuyển",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_03",
+                        "name":  "Chuyển sang bàn đang có khách",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_04",
+                        "name":  "Chuyển sang bàn không tồn tại",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_05",
+                        "name":  "Chuyển sang chính bàn hiện tại",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_06",
+                        "name":  "Chuyển bàn không chọn bàn đích",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_01",
+                        "name":  "Gộp order với chính nó",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_02",
+                        "name":  "Gộp order không tồn tại",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_03",
+                        "name":  "Gộp order bàn 7 vào order bàn 8",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_04",
+                        "name":  "Order bị gộp chuyển trạng thái Merged",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_05",
+                        "name":  "Bàn 7 trống sau khi gộp",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_06",
+                        "name":  "Gộp order đã thanh toán",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PROV_01",
+                        "name":  "In phiếu tạm tính",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  4,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PROV_02",
+                        "name":  "Tạm tính không đổi trạng thái order",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PROV_03",
+                        "name":  "Tạm tính order chưa có món",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PROV_04",
+                        "name":  "Tạm tính order đã thanh toán",
+                        "folder":  "11 Chuyển bàn, gộp bàn, tạm tính",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUD_01",
+                        "name":  "Nhật ký ghi đủ các thao tác nhạy cảm",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  200,
+                        "ms":  5,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUD_02",
+                        "name":  "Nhật ký hủy order ghi đúng người và lý do",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUD_03",
+                        "name":  "Nhân viên xem nhật ký",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "RPT_01",
+                        "name":  "Báo cáo món bán chạy trong ngày",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  200,
+                        "ms":  7,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "RPT_02",
+                        "name":  "Nhân viên xem báo cáo món bán chạy",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "RPT_03",
+                        "name":  "Báo cáo món bán chạy với ngày sai định dạng",
+                        "folder":  "12 Nhật ký và báo cáo",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_01",
+                        "name":  "Ghi nhận doanh thu trước kịch bản",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_02",
+                        "name":  "Khách vào bàn 10, nhân viên tạo order",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_03",
+                        "name":  "Gọi Trà sữa M x1",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_04",
+                        "name":  "Gọi Cà phê sữa L x2",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_05",
+                        "name":  "Cất hóa đơn, tổng 90.000",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_06",
+                        "name":  "Khách đổi ý, nhân viên tự hủy món đã khóa",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  403,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_07",
+                        "name":  "Quản lý hủy món đã khóa",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_08",
+                        "name":  "Thanh toán tiền mặt 20.000 + 10.000",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_09",
+                        "name":  "Doanh thu tăng đúng 30.000",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "E2E_10",
+                        "name":  "Nhật ký ghi lại món bị hủy",
+                        "folder":  "13 Kịch bản liên thông",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_12",
+                        "name":  "Tạo order bàn 1 cho nhóm bổ sung",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_13",
+                        "name":  "Gọi Trà sữa truyền thống M cho bàn 1",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_14",
+                        "name":  "Tạo order bàn 2",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_15",
+                        "name":  "Gọi Cà phê sữa S cho bàn 2",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_16",
+                        "name":  "Thanh toán tiền mặt bàn 2",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_17",
+                        "name":  "Tạo order bàn 3",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_18",
+                        "name":  "Gọi Trà sữa truyền thống S cho bàn 3",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_19",
+                        "name":  "Thanh toán chuyển khoản bàn 3",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_20",
+                        "name":  "Quản lý hủy hóa đơn bàn 3",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_21",
+                        "name":  "Tạo order bàn 4",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_22",
+                        "name":  "Gọi Cà phê sữa M cho bàn 4",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_23",
+                        "name":  "Cất hóa đơn bàn 4",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_24",
+                        "name":  "Tạo order bàn 6",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_25",
+                        "name":  "Gọi Sinh tố bơ S cho bàn 6",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_26",
+                        "name":  "Tạo order bàn 7",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_27",
+                        "name":  "Gọi 2 Trà sữa truyền thống L cho bàn 7 (70.000)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SETUP_28",
+                        "name":  "Quản lý cấp quyền EditLockedOrder cho nhanvien2",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Setup",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_09",
+                        "name":  "Header Authorization sai tiền tố (Token thay vì Bearer)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_10",
+                        "name":  "Tên đăng nhập sai hoa thường (QuanLy)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_11",
+                        "name":  "Xem thông tin phiên đăng nhập hiện tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_12",
+                        "name":  "Đăng xuất khi chưa đăng nhập",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  401,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "AUTH_13",
+                        "name":  "Mật khẩu là chuỗi rỗng",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_07",
+                        "name":  "Xem order không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_08",
+                        "name":  "Thêm món vào order không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_09",
+                        "name":  "Tạo order cho bàn số 0",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ORD_10",
+                        "name":  "Tạo order với số bàn là chuỗi",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  6,
+                        "passed":  2,
+                        "total":  4,
+                        "result":  "Fail",
+                        "failures":  [
+                                         "Content-Type là application/json: mong đợi chứa \"application/json\", thực tế \"text/plain; charset=utf-8\"",
+                                         "Không lộ chi tiết lỗi máy chủ: không mong đợi chứa \"Exception\", thực tế: \"Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter \\\"CreateOrderReq req\\\" from the request body as JSON. ---\u003e System.Text.Json.JsonException: The JSON value could not be converted to CreateOrderReq. Path: $.tableId…\""
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_15",
+                        "name":  "Thêm món không chọn size",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_16",
+                        "name":  "Ghi chú dài đúng 200 ký tự (biên trên)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_17",
+                        "name":  "Số lượng 1 (biên dưới)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_18",
+                        "name":  "Sửa dòng món không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_19",
+                        "name":  "Xóa dòng món không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "ITEM_20",
+                        "name":  "Thêm món vào order đã thanh toán",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_09",
+                        "name":  "Thu hồi quyền của tài khoản không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PERM_10",
+                        "name":  "Nhân viên có quyền EditLockedOrder vẫn không xem được doanh thu",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  403,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_11",
+                        "name":  "Thanh toán không chọn phương thức",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_12",
+                        "name":  "Tiền mặt nhưng không nhập tiền khách đưa",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_13",
+                        "name":  "Thanh toán order không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_14",
+                        "name":  "Phương thức viết thường (cash)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PAY_15",
+                        "name":  "Khách đưa tờ 500.000 cho order 70.000",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_14",
+                        "name":  "Xem hóa đơn không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_15",
+                        "name":  "In lại hóa đơn không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_16",
+                        "name":  "Sửa số lượng trong hóa đơn thành 0",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  10,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_17",
+                        "name":  "Sửa hóa đơn với danh sách dòng rỗng",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  7,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_18",
+                        "name":  "Sửa hóa đơn đã hủy",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  409,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "INV_19",
+                        "name":  "Lọc hóa đơn theo ngày sai định dạng",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "REV_08",
+                        "name":  "Ngày không tồn tại (30/02)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_17",
+                        "name":  "Tạo tài khoản thiếu họ tên",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_18",
+                        "name":  "Tên đăng nhập 3 ký tự (dưới biên)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_19",
+                        "name":  "Tên đăng nhập 20 ký tự (biên trên)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_20",
+                        "name":  "Tên đăng nhập 21 ký tự (trên biên)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_21",
+                        "name":  "Khóa tài khoản không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "USR_22",
+                        "name":  "Trạng thái tài khoản không hợp lệ (Deleted)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_21",
+                        "name":  "Sửa món không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_22",
+                        "name":  "Thêm món tên rỗng",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_23",
+                        "name":  "Thêm món không ghi nhóm",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MENU_24",
+                        "name":  "Thêm món có giá 3 size bằng nhau (S = M = L)",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  201,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_05",
+                        "name":  "Thêm topping thiếu tên",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "TOP_06",
+                        "name":  "Thêm topping giá âm",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  400,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MOVE_07",
+                        "name":  "Chuyển order đã thanh toán sang bàn khác",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  409,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "MRG_07",
+                        "name":  "Gộp order đã cất (món đã khóa) vào order đang gọi món",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "PROV_05",
+                        "name":  "Tạm tính order không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "RPT_04",
+                        "name":  "Báo cáo món bán chạy ngày không có hóa đơn",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SEC_01",
+                        "name":  "Gọi đường dẫn API không tồn tại",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  404,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SEC_02",
+                        "name":  "Chuỗi tấn công SQL injection ở ô đăng nhập",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  401,
+                        "ms":  2,
+                        "passed":  4,
+                        "total":  4,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "SEC_03",
+                        "name":  "Nhật ký không chứa mật khẩu của tài khoản vừa tạo",
+                        "folder":  "14 Ca kiểm thử bổ sung",
+                        "status":  200,
+                        "ms":  2,
+                        "passed":  5,
+                        "total":  5,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "OUT_01",
+                        "name":  "Nhân viên đăng xuất",
+                        "folder":  "15 Đăng xuất",
+                        "status":  200,
+                        "ms":  3,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    },
+                    {
+                        "id":  "OUT_02",
+                        "name":  "Dùng lại token đã đăng xuất",
+                        "folder":  "15 Đăng xuất",
+                        "status":  401,
+                        "ms":  2,
+                        "passed":  3,
+                        "total":  3,
+                        "result":  "Pass",
+                        "failures":  [
+
+                                     ]
+                    }
+                ]
+}

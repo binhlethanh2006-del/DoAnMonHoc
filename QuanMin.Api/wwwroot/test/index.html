@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kiểm thử giao diện tự động · Quán MIN</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; color: #1c1c1c; background: #f4f3ef; display: grid; grid-template-columns: 470px 1fr; height: 100vh }
+  aside { display: flex; flex-direction: column; border-right: 1px solid #ddd; background: #fff; min-height: 0 }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid #eee }
+  h1 { font-size: 17px; margin: 0 0 4px }
+  .muted { color: #777; font-size: 12.5px }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap }
+  button, select { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer }
+  button.primary { background: #c8102e; border-color: #c8102e; color: #fff; font-weight: 600 }
+  button:disabled { opacity: .5; cursor: default }
+  #sum { margin-top: 8px; font-weight: 600 }
+  #list { overflow: auto; flex: 1; padding: 6px 0 }
+  .case { border-bottom: 1px solid #f0f0f0; padding: 7px 16px; cursor: pointer }
+  .case .h { display: flex; gap: 8px; align-items: baseline }
+  .case .id { font-weight: 700; width: 52px; flex: none }
+  .case .n { flex: 1 }
+  .pill { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #eee; color: #555; flex: none }
+  .pill.run { background: #fff3c4; color: #8a6100 }
+  .pill.ok { background: #dcf5e3; color: #17663a }
+  .pill.bad { background: #fde1e1; color: #a01818 }
+  .case.running { background: #fffbea }
+  .steps { display: none; margin: 6px 0 2px 60px; font-size: 12.5px }
+  .case.open .steps { display: block }
+  .step { margin: 3px 0 }
+  .step b { margin-right: 4px }
+  .step .seen { color: #666; display: block; margin-left: 18px; word-break: break-word }
+  main { display: flex; flex-direction: column; align-items: center; padding: 14px; overflow: auto }
+  iframe { width: 100%; height: 100%; min-height: 640px; border: 1px solid #ccc; border-radius: 10px; background: #fff; transition: width .3s }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Kiểm thử giao diện tự động · 29 ca</h1>
+    <div class="muted">Mỗi ca được chạy trên giao diện thật ở khung bên phải: trang tự gõ, tự bấm, đọc màn hình và so với kết quả mong đợi (sheet GiaoDien). Dữ liệu trình diễn được nạp lại khi bắt đầu và khi kết thúc.</div>
+    <div class="bar">
+      <button class="primary" id="run">▶ Chạy tất cả</button>
+      <button id="stop" disabled>■ Dừng</button>
+      <label class="muted">Tốc độ <select id="speed"><option value="80">Nhanh</option><option value="300" selected>Vừa</option><option value="900">Chậm (để quan sát)</option></select></label>
+      <button id="dl" disabled>Tải JSON</button>
+    </div>
+    <div id="sum" class="muted">Chưa chạy</div>
+  </header>
+  <div id="list"></div>
+</aside>
+<main><iframe id="app" src="/"></iframe></main>
+<script type="module">
+import { CASES, runAll, setSpeed } from './ui_tests.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const order = [...CASES].sort((a, b) => a.id.localeCompare(b.id));
+$('#list').innerHTML = order.map(c => `<div class="case" id="c-${c.id}"><div class="h"><span class="id">${c.id}</span><span class="n">${esc(c.name)}</span><span class="pill">Chờ</span></div><div class="steps"></div></div>`).join('');
+document.querySelectorAll('.case').forEach(el => el.addEventListener('click', () => el.classList.toggle('open')));
+let stop = false, last = null, done = 0;
+$('#speed').onchange = e => setSpeed(+e.target.value);
+$('#stop').onclick = () => { stop = true; $('#stop').disabled = true; };
+$('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' })); a.download = 'ket_qua_giao_dien.json'; a.click(); };
+$('#run').onclick = async () => {
+  stop = false; done = 0; $('#run').disabled = true; $('#stop').disabled = false; $('#dl').disabled = true;
+  setSpeed(+$('#speed').value);
+  document.querySelectorAll('.case').forEach(el => { el.className = 'case'; el.querySelector('.pill').className = 'pill'; el.querySelector('.pill').textContent = 'Chờ'; el.querySelector('.steps').innerHTML = ''; });
+  $('#sum').textContent = 'Đang chạy…';
+  last = await runAll({
+    frame: $('#app'),
+    shouldStop: () => stop,
+    onCase: (id, st) => {
+      const el = $('#c-' + id); const p = el.querySelector('.pill');
+      if (st === 'running') { el.classList.add('running'); el.scrollIntoView({ block: 'nearest' }); p.className = 'pill run'; p.textContent = 'Đang chạy'; return; }
+      el.classList.remove('running'); done++;
+      p.className = 'pill ' + (st === 'Đạt' ? 'ok' : 'bad'); p.textContent = st;
+      if (st !== 'Đạt') el.classList.add('open');
+      $('#sum').textContent = `Đã chạy ${done}/${CASES.length} ca…`;
+    },
+    onStep: (id, s) => {
+      $('#c-' + id + ' .steps').insertAdjacentHTML('beforeend', `<div class="step"><b style="color:${s.ok ? '#17663a' : '#a01818'}">${s.ok ? '✔' : '✘'}</b>${esc(s.desc)}<span class="seen">Thấy: ${esc(s.seen)}</span></div>`);
+    }
+  });
+  const fail = last.results.filter(r => r.status !== 'Đạt').map(r => r.id);
+  $('#sum').innerHTML = `<span style="color:${fail.length ? '#a01818' : '#17663a'}">${last.passed}/${last.total} ca đạt</span>` + (fail.length ? ' · Không đạt: ' + fail.join(', ') : '') + (last.savedTo ? `<div class="muted" style="font-weight:400">Đã lưu kết quả: ${esc(last.savedTo)}</div>` : '');
+  $('#run').disabled = false; $('#stop').disabled = true; $('#dl').disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Order Quán Min</title>
+<script>
+if (location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', function () {
+    document.body.innerHTML = '<div style="max-width:560px;margin:60px auto;font:16px/1.6 system-ui,sans-serif;padding:0 20px">' +
+      '<h2>Không mở trực tiếp tệp này</h2><p>Giao diện cần máy chủ API. Hãy bấm đúp <b>QuanMin\\chay.bat</b>, chờ cửa sổ đen báo <i>Now listening on: http://localhost:5080</i>, trình duyệt sẽ tự mở.</p>' +
+      '<p>Nếu máy chủ đã chạy: <a href="http://localhost:5080">mở http://localhost:5080</a></p></div>';
+  });
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/extra.css">
+</head>
+<body>
+<div id="app"><div class="loading">Đang tải…</div></div>
+<div id="modal-root"></div>
+<div id="toast" aria-live="polite"></div>
+<div id="print-area"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

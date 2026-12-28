@@ -1,0 +1,14 @@
+/* Bổ sung cho bản giao diện nối API (các phần bản HTML độc lập chưa có) */
+.loading{padding:40px;text-align:center;color:var(--muted)}
+.tools3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tcard.held{background:linear-gradient(var(--blue-soft),var(--blue-soft)) top/100% 4px no-repeat,var(--surface);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:-6px 0 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.receipt img[data-qr]{width:140px;height:140px;image-rendering:pixelated}
+.qr-wrap img[data-qr]{width:200px;height:200px}
+.err:empty{display:none}
+.hist{display:grid;gap:10px;align-content:start}
+.tbl td .btn+.btn{margin-left:4px}
+.charts>*,.kpis>*,.order-layout>*{min-width:0}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
